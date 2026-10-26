@@ -4,7 +4,7 @@ Astro source for `danieltse.org`, a technical publication for essays, notes, and
 
 ## Commands
 
-Requires Node.js 22.12.0 or newer.
+Requires Node.js 22.23.4 or newer. CI uses Node.js 26.12.1.
 
 - `npm ci`
 - `npm run dev`
