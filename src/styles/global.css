@@ -1710,6 +1710,12 @@ summary:focus-visible {
   max-width: 72ch;
 }
 
+.post-shell,
+.post-body,
+.prose {
+  min-width: 0;
+}
+
 .post-shell {
   display: grid;
   gap: 2rem;

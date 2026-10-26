@@ -44,6 +44,7 @@ export const siteConfig = {
     "Cloud platforms, Kubernetes, and delivery paths after launch day",
   ],
   featuredPostSlugs: [
+    "checking-php2shell-with-an-ai-assistant-and-mcp-zap",
     "loop-engineering-needs-a-flight-recorder",
     "demos-are-cheap-production-mcp-is-expensive",
     "simulate-customer-outcomes-before-shipping-ai-agents",

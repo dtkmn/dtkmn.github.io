@@ -1,0 +1,443 @@
+---
+title: "Checking PHP2Shell with an AI Assistant and MCP ZAP"
+summary: "Update ZAP add-ons through an LLM client, compare three local PHP targets, and discover why a missing alert doesn’t mean you’re safe."
+date: 2026-10-26
+tags:
+  - Cybersecurity
+  - Application Security
+  - Model Context Protocol
+  - Php Development
+  - OWASP ZAP
+featured: true
+draft: false
+mediumUrl: "https://medium.com/@danieltse/checking-php2shell-with-an-ai-assistant-and-mcp-zap-f4a44961cef2"
+heroImage: /images/posts/php2shell/cover.png
+---
+
+![PHP2Shell cover showing an AI assistant inspecting a PHP response with a warning marker.](/images/posts/php2shell/cover.png)
+
+After reading [ZAP's PHP2Shell detection announcement](https://www.zaproxy.org/blog/2026-10-22-php2shell-detection-with-zap/), I wanted to try the workflow through our MCP server: ask an AI assistant to inspect the scanner, update its detection rules, and check a PHP application.
+
+It worked in our local lab. Through a native MCP connection, the assistant updated ZAP's passive scan add-on and checked three real PHP targets. The target disclosing an affected version received both PHP2Shell CVE tags.
+
+The revealing result came from the third target. It ran the same affected PHP version but hid its version header. ZAP returned no matching version alert.
+
+That gives us a useful workflow—and a clear boundary: **we can check for a disclosed PHP version associated with PHP2Shell. We cannot turn a missing alert into proof that an application is patched.**
+
+## What ZAP checks
+
+PHP2Shell refers to CVE-2026-109618 and CVE-2026-109619. In the PHP 8.2 branch used here, 8.2.35 contains the upstream fixes for both. The PHP advisories describe how deployment mode and other conditions affect exploitation: [CVE-2026-109618](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) and [CVE-2026-109619](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp).
+
+ZAP's passive rule, **Server Side Technology Version with Known Vulnerabilities**, reads response headers and compares disclosed versions with its vulnerability data. The rule itself sends no additional requests. Our HTTP crawl supplies the responses, so the overall workflow does make requests. [ZAP explains the detection method here](https://www.zaproxy.org/blog/2026-10-22-php2shell-detection-with-zap/).
+
+The responsibilities are straightforward:
+
+![LLM client sends MCP tool calls to the MCP ZAP Server, which calls ZAP to crawl the local PHP lab; responses and findings return to the client.](/images/posts/php2shell/mcp-flow.png)
+
+Solid arrows show requests; dashed arrows show the responses and findings returning to the client.
+
+ZAP performs detection. MCP ZAP Server provides the tools and authorization controls. The assistant calls those tools and explains the evidence.
+
+## The lab: three targets, one application
+
+We created these targets for this tutorial using the [official PHP Docker images](https://hub.docker.com/_/php) and a small sample application we wrote. All three containers run identical application code:
+
+- **Affected control:** `http://php-affected:8080/` runs PHP 8.2.34 and discloses `X-Powered-By: PHP/8.2.34`.
+- **Fixed control:** `http://php-fixed:8080/` runs PHP 8.2.35 and discloses `X-Powered-By: PHP/8.2.35`. It is fixed for the two PHP2Shell CVEs considered here.
+- **Hidden-version control:** `http://php-hidden:8080/` runs PHP 8.2.34 with `expose_php=0` and omits the version header.
+
+The affected and hidden targets use `php:8.2.34-cli-bookworm`; the fixed control uses `php:8.2.35-cli-bookworm`. The Compose file below pins both images to exact digests. The corresponding upstream build sources are the [8.2.34 Dockerfile](https://github.com/docker-library/php/blob/79320e28b93fdc720d6f07d150709310cf54e757/8.2/bookworm/cli/Dockerfile) and [8.2.35 Dockerfile](https://github.com/docker-library/php/blob/f6048b5f6e3c2202ee082665a4ccc0d90de291a3/8.2/bookworm/cli/Dockerfile).
+
+Our sample app serves fixed content at `/`, `/about` and `/health`. PHP generates the version headers itself. The hidden target omits the version from its response body too. The app records the actual HTTP worker's runtime outside the document root, where a separate utility can inspect it.
+
+All three targets use PHP's built-in development web server (`PHP_SAPI=cli-server`). They publish no host ports and accept no uploads, commands or executable input. **This is a real-runtime version-detection lab, not an Apache/mod_php or PHP-FPM exploitation lab.**
+
+This walkthrough uses [MCP ZAP Server](https://github.com/dtkmn/mcp-zap-server) to expose ZAP through native MCP tools. [MCP ZAP Connect](https://danieltse.org/mcp-zap-server/getting-started/agent-guided-setup/) provides companion setup guidance; add-on inspection and updates use the server tools.
+
+## Before you start
+
+You need Docker with Compose and a working local MCP ZAP stack. Use the [MCP connection setup guide](https://danieltse.org/mcp-zap-server/getting-started/self-serve-first-run/) for the client connection. Run an MCP server build exposing `zap_addon_inspect`, `zap_addon_update` and `zap_addon_update_status`; a ZAP image tag, source checkout or older packaged installation alone does not establish that these tools are available.
+
+Use a dedicated, idle ZAP engine with one controller, single-node coordination and an in-memory scan-job store. Establish that no unmanaged scan, crawl or proxy traffic is running. The exclusive-engine setting is an operator assertion, not a mechanism for discovering other users. Use a separate lab scanner if your existing deployment is shared or uses a different queue-storage backend.
+
+The demonstrated client was **Codex CLI using native MCP tools**. The prompts below are adapted examples, not a verbatim transcript. Other MCP clients must support the server's transport, authentication and tools; their behavior was not verified here. Use the prompts in order in the same conversation, replacing `mcp-zap-server` with your connection name.
+
+The scanner and targets run locally. An online LLM client still sends prompts and tool results to its model provider.
+
+First, prepare the local lab and dedicated scanner as the operator; then use the three LLM prompts to inspect the add-on, approve any needed update, and compare findings.
+
+## Create the three lab files
+
+Everything needed for the targets is included below. Create a working directory outside your product checkout:
+
+```sh
+mkdir -p "$HOME/php2shell-lab/app"
+cd "$HOME/php2shell-lab"
+```
+
+Save the following blocks under the filenames shown, preserving indentation. The layout should be:
+
+```plaintext
+php2shell-lab/
+  compose.yml
+  prove-runtime.php
+  app/
+    router.php
+```
+
+### File 1: compose.yml
+
+The targets share an internal network you will create later. Image digests select the exact image indexes, and Docker chooses its native platform. To select a platform explicitly, set `PHP2SHELL_TARGET_PLATFORM` when running Compose.
+
+```yaml
+name: php2shell-lab-targets
+
+x-target: &target
+  platform: ${PHP2SHELL_TARGET_PLATFORM:-}
+  init: true
+  user: "65534:65534"
+  read_only: true
+  restart: "no"
+  cpus: "0.25"
+  mem_limit: 128m
+  pids_limit: 32
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=8m,mode=1777
+  working_dir: /srv/app
+  volumes:
+    - type: bind
+      source: ./app
+      target: /srv/app
+      read_only: true
+    - type: bind
+      source: ./prove-runtime.php
+      target: /srv/prove-runtime.php
+      read_only: true
+
+services:
+  php-affected:
+    <<: *target
+    image: php:8.2.34-cli-bookworm@sha256:187c6afefb114687593eee95b7c557561977f2920487d5a5164e7fe56debdc80
+    command: [php, -d, expose_php=1, -d, display_errors=0, -d, memory_limit=64M, -S, "0.0.0.0:8080", -t, /srv/app, /srv/app/router.php]
+    networks:
+      lab:
+        aliases: [php-affected]
+
+  php-fixed:
+    <<: *target
+    image: php:8.2.35-cli-bookworm@sha256:58bd7cb60b690c01106084ce4a0a73eb01094ceb00904ebb4b8514516765292a
+    command: [php, -d, expose_php=1, -d, display_errors=0, -d, memory_limit=64M, -S, "0.0.0.0:8080", -t, /srv/app, /srv/app/router.php]
+    networks:
+      lab:
+        aliases: [php-fixed]
+
+  php-hidden:
+    <<: *target
+    image: php:8.2.34-cli-bookworm@sha256:187c6afefb114687593eee95b7c557561977f2920487d5a5164e7fe56debdc80
+    command: [php, -d, expose_php=0, -d, display_errors=0, -d, memory_limit=64M, -S, "0.0.0.0:8080", -t, /srv/app, /srv/app/router.php]
+    networks:
+      lab:
+        aliases: [php-hidden]
+
+networks:
+  lab:
+    external: true
+    name: ${PHP2SHELL_LAB_NETWORK:-php2shell-lab}
+```
+
+### File 2: app/router.php
+
+This same router is mounted into all three containers. The hidden control changes PHP configuration, not application content.
+
+```php
+<?php
+declare(strict_types=1);
+
+// Capture the real HTTP worker's version/configuration privately, outside its document root.
+// The file has a fixed path and bounded contents; request input is never executed or stored.
+$proofFile = '/tmp/php2shell-runtime.json';
+if (!is_file($proofFile)) {
+    file_put_contents($proofFile, json_encode([
+        'php_version' => PHP_VERSION,
+        'php_version_id' => PHP_VERSION_ID,
+        'php_sapi' => PHP_SAPI,
+        'expose_php' => ini_get('expose_php'),
+        'zts' => PHP_ZTS,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), LOCK_EX);
+}
+
+header('Cache-Control: no-store');
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if ($path === '/health') {
+    header('Content-Type: application/json; charset=utf-8');
+    echo '{"status":"ok","fixture":"php-runtime-lab"}';
+    exit;
+}
+
+header('Content-Type: text/html; charset=utf-8');
+if ($path !== '/' && $path !== '/about') {
+    http_response_code(404);
+    echo '<!doctype html><html lang="en"><title>Page not found</title><body><h1>Page not found</h1><a href="/">Home</a></body></html>';
+    exit;
+}
+
+// All three origins serve the same content. PHP itself supplies any version header.
+echo '<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHP Runtime Lab</title></head>
+<body>
+<h1>PHP Runtime Lab</h1>
+<p>A small PHP application for observing scanner responses.</p>
+<nav><a href="/">Home</a> <a href="/about">About</a> <a href="/health">Health</a></nav>
+<p>This application serves fixed content. It accepts no uploads, commands, or executable input.</p>
+</body>
+</html>';
+```
+
+### File 3: prove-runtime.php
+
+This utility reads the HTTP worker's recorded runtime. Run it only after a request has reached the target; the commands appear after the findings comparison.
+
+```php
+<?php
+declare(strict_types=1);
+
+$proofFile = '/tmp/php2shell-runtime.json';
+if (!is_file($proofFile)) {
+    fwrite(STDERR, "Request the application's /health endpoint before collecting its HTTP-worker proof.\n");
+    exit(1);
+}
+echo file_get_contents($proofFile), "\n";
+```
+
+## Enable maintenance on the dedicated scanner
+
+This is an operator setup step, separate from the LLM prompts. Add-on updates are disabled by default. The authenticated operator needs the exact `zap:engine:addons:update` scope; a wildcard alone does not authorize maintenance. Client-side tool approval is a separate control.
+
+For a single-client dedicated lab, merge this example into a private additional Spring configuration file, such as `$HOME/.config/mcp-zap/addons.yaml`:
+
+```yaml
+mcp:
+  server:
+    security:
+      enabled: true
+      mode: api-key
+      authorization:
+        mode: enforce
+        allowWildcard: false
+    auth:
+      apiKeys:
+        - clientId: addon-operator
+          key: ${MCP_API_KEY}
+          scopes:
+            - mcp:tools:list
+            - zap:engine:addons:read
+            - zap:engine:addons:update
+            - zap:scan:crawl:run
+            - zap:scan:read
+            - zap:alerts:read
+            - zap:report:read
+zap:
+  addons:
+    updates-enabled: true
+    exclusive-engine: true
+    controller-replicas: 1
+    allowed-addon-ids: [pscanrules]
+    operator-client-ids: [addon-operator]
+    state-directory: /var/lib/mcp-zap/addon-maintenance
+  scan:
+    queue:
+      coordinator:
+        backend: single-node
+    jobs:
+      store:
+        backend: in-memory
+    url:
+      validation:
+        enabled: true
+      allowPrivateNetworks: true
+      allowLocalhost: false
+      whitelist: php-affected,php-fixed,php-hidden
+```
+
+Replace `addon-operator` consistently with the intended authenticated client identity, preserving its workspace identity. This identity is not the MCP connection alias or chat name. Retain existing registrations and secrets; do not replace a multi-client configuration with this single-client example. Keep the existing API key in the MCP process environment and out of LLM prompts. If you use JWT, preserve that authentication setup and grant the allowlisted identity the same exact scopes.
+
+The example includes all seven scopes used by the walkthrough and admits only the three private lab hostnames. Keep localhost access disabled, preserve existing deny rules, and review any matching deny deliberately. Do not switch an existing job-storage backend or discard work to enable maintenance.
+
+Create a private durable state directory at `$HOME/.local/share/mcp-zap/addon-maintenance`. The repository's MCP image runs as UID/GID `1000:1000`; give that identity read access to the configuration file and read/write access to state. Keep state dedicated to this engine and inaccessible to unrelated users. Do not make it world-writable or delete it to bypass quarantine.
+
+For the repository's `mcp-server` Compose service, save this private override as `$HOME/.config/mcp-zap/addons.compose.yaml`:
+
+```yaml
+services:
+  mcp-server:
+    environment:
+      SPRING_CONFIG_ADDITIONAL_LOCATION: file:/etc/mcp-zap/addons.yaml
+      ZAP_API_READ_TIMEOUT_MS: "120000"
+    volumes:
+      - ${HOME}/.config/mcp-zap/addons.yaml:/etc/mcp-zap/addons.yaml:ro
+      - ${HOME}/.local/share/mcp-zap/addon-maintenance:/var/lib/mcp-zap/addon-maintenance
+```
+
+Preserve existing `env_file` entries, mounts, client settings and other overrides. If `SPRING_CONFIG_ADDITIONAL_LOCATION` already contains locations, append the new file instead of replacing them. A project's `.env` supplies Compose interpolation; it does not automatically forward arbitrary settings to the MCP process. Preserve the existing private environment that supplies `MCP_API_KEY`.
+
+Apply the configuration through your installation's operator procedure while the engine is idle. For the standard source-development stack, run from its checkout:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.dev.yml \
+  -f "$HOME/.config/mcp-zap/addons.compose.yaml" config --quiet
+
+docker compose -f docker-compose.yml -f docker-compose.dev.yml \
+  -f "$HOME/.config/mcp-zap/addons.compose.yaml" \
+  up -d --build --no-deps mcp-server
+```
+
+Retain your installation's project name, environment-file flags, profiles and other overrides in both commands. The configuration check can resolve secrets, so keep rendered output private. For another installation layout, use its equivalent service/configuration procedure.
+
+This manual action may rebuild or replace the MCP container; `--no-deps` leaves ZAP alone. Reconnect your native client and rediscover the tools afterward. It is separate from the add-on operation, which does not automatically restart services. Prepare the container configuration **before** attaching the lab network below.
+
+The example allows a 120-second ZAP API read timeout; the MCP client's tool budget needs extra time for verification. A timed-out or disconnected update may continue in ZAP. Stop on uncertainty or a restart requirement; do not automatically retry or clear recovery state merely because a version appears loaded.
+
+## Connect the scanner and start the targets
+
+Return to the `php2shell-lab/` directory containing your three files. Replace the placeholders with the names of your **current** ZAP and MCP containers, then create and attach a new internal network:
+
+```sh
+cd "$HOME/php2shell-lab"
+ZAP_CONTAINER=your-zap-container
+MCP_CONTAINER=your-mcp-server-container
+
+docker network create --internal php2shell-lab
+docker network connect php2shell-lab "$ZAP_CONTAINER"
+docker network connect php2shell-lab "$MCP_CONTAINER"
+docker compose -f compose.yml up -d
+```
+
+ZAP needs the lab connection to fetch the targets. MCP ZAP Server needs it to resolve and validate their hostnames. Keep both containers' existing control-network connections for MCP-to-ZAP communication and Marketplace access. If a container is recreated later, repeat its lab-network attachment.
+
+The three target names are Docker hostnames reachable from the connected scanner; the targets publish no host ports. These setup commands prepare the lab. The assistant uses native MCP tools for the checks that follow.
+
+## 1. Inspect the scanner
+
+Start by finding out what the running engine actually loaded:
+
+```text
+Use only native mcp-zap-server tools throughout this conversation. Never
+restart services, change settings, retry mutations or use HTTP/shell fallbacks.
+Stop on refusal, version drift or uncertain operation completion.
+
+Inspect pscanrules and rule 20020. Show installed/local and Marketplace
+versions, rule state, readiness, updatesEnabled and quarantine; preserve
+unknowns. Check passive status. Do not update or crawl yet; wait for approval.
+```
+
+Our engine reported ZAP 2.17.0 with installed/local `pscanrules` **76.0.0** and a cached Marketplace candidate of **77.0.0**. Inspection returned no entry for rule **20020**, so its readiness was not established.
+
+The engine version was only part of the answer. We needed the add-on inventory and rule state too.
+
+## 2. Approve one update, then verify it
+
+If the required detection is already loaded and enabled, skip installation and verify the installed version. Otherwise, review the candidate and approve the change explicitly.
+
+The version numbers below come from our inspection. **Replace them with your own observed values.**
+
+```text
+I approve one pscanrules update from 76.0.0 to the observed Marketplace
+candidate 77.0.0, including Marketplace dependency additions or updates.
+Use those exact versions as drift guards and acknowledge dependency changes.
+
+Then freshly verify pscanrules 77.0.0 and enabled rule 20020. Require configured
+readiness and no quarantine. Show inventory changes and keep unknown states
+explicit. Do not crawl yet.
+```
+
+This uses `zap_addon_update`, followed by `zap_addon_update_status`. Expected versions protect against drift; they do not select an arbitrary historical release. If the Marketplace candidate changes, inspect again before approving a different update.
+
+In our lab, verification confirmed:
+
+- Installed/local `pscanrules` **77.0.0** and enabled rule **20020**.
+- Configured readiness and no quarantine.
+- Only `pscanrules` changed; no dependency changes were observed.
+- The update required **no ZAP restart**.
+
+Other updates may need operator intervention. A refusal, ambiguous result or restart requirement is a reason to stop.
+
+The global passive execution state remained `unknown`: this API could not establish that setting. Loaded configuration alone was therefore insufficient evidence that detection had run. We checked actual crawl completion, passive processing and findings next.
+
+## 3. Check the three targets
+
+Authorize only the lab origins, then ask for a comparison:
+
+```text
+Verify the expected loaded version, enabled rule 20020, configured readiness
+and no quarantine. HTTP-crawl only these origins once each, sequentially:
+http://php-affected:8080/
+http://php-fixed:8080/
+http://php-hidden:8080/
+
+Allow at most 12 status checks over two minutes per crawl. Stop if the crawl
+is incomplete; otherwise run one 60-second passive wait. Require completion
+and zero pending records/active tasks; stop otherwise.
+Read each origin's findings summary and complete rule 20020 details (limit 20).
+Compare CVE-2026-109618 and CVE-2026-109619, showing version evidence, risk
+and confidence. Treat failures or truncated results as incomplete evidence;
+do not claim tag absence from partial evidence or infer overall safety.
+No active attacks.
+```
+
+The crawl observation limits belong to the client; `zap_crawl_status` accepts only an operation ID. The passive wait uses `zap_passive_scan_wait` with `timeoutSeconds: 60` and its default one-second polling interval. The findings details tool has no pagination: check returned/total counts and stop if the evidence is incomplete.
+
+## What actually happened
+
+All three HTTP crawls completed and passive processing drained before we compared findings.
+
+- **Affected, PHP 8.2.34:** rule 20020 returned a PHP version alert with **High risk / Low confidence** and both **CVE-2026-109618** and **CVE-2026-109619**. The disclosed version matched the affected-version data.
+- **Fixed, PHP 8.2.35:** a PHP version alert remained with **High risk / Low confidence** and other CVE tags. **Neither PHP2Shell tag was present.** Other findings remained.
+- **Hidden, PHP 8.2.34:** a successful query returned no matching version finding, and neither PHP2Shell tag was returned. This rule did not identify the affected runtime without its version disclosure.
+
+The fixed control still had a PHP version alert. Looking only for an alert—or a High rating—would have obscured the difference. Comparing the **two exact CVE tags** showed what changed between the controls. We also retained the scanner's Low confidence rather than presenting the result as a confirmed exploit.
+
+The affected control supplied positive evidence that detection returned the expected tags. An empty passive queue alone would not establish that.
+
+## Confirm the runtime, then clean up
+
+After the MCP crawls have reached the targets, run these operator checks from `php2shell-lab/` to inspect the actual HTTP workers:
+
+```sh
+docker compose -f compose.yml exec -T php-affected php /srv/prove-runtime.php
+docker compose -f compose.yml exec -T php-fixed php /srv/prove-runtime.php
+docker compose -f compose.yml exec -T php-hidden php /srv/prove-runtime.php
+```
+
+The recorded PHP version and SAPI provide independent runtime evidence, including for the hidden-header target. They do not demonstrate exploitability.
+
+When finished, remove only these targets and the network attachments added for this exercise:
+
+```sh
+docker compose -f compose.yml down
+docker network disconnect php2shell-lab "$ZAP_CONTAINER"
+docker network disconnect php2shell-lab "$MCP_CONTAINER"
+docker network rm php2shell-lab
+```
+
+Use the same container-name variables set during setup, updating them if a container was replaced. These commands retain the scanner containers, their original control network and downloaded PHP images. Restore any temporary scanner configuration through the same operator procedure. Do not remove a network used by another workload.
+
+## What these results cannot tell you
+
+**They do not prove remote code execution.** We observed version-based findings. We did not run an exploit or establish the deployment conditions needed for one.
+
+**A missing alert does not prove a patch.** The hidden target was still running 8.2.34. Removing its header reduced visibility without changing the runtime.
+
+**A version match can overstate exposure.** Vendors may backport fixes while retaining an older upstream version number. Check package and vendor patch status before declaring a confirmed vulnerability. ZAP documents this [backport limitation](https://www.zaproxy.org/blog/2026-10-22-php2shell-detection-with-zap/).
+
+**Coverage depends on the responses ZAP sees.** A crawl does not establish coverage of every authenticated route, virtual host or backend instance. Detection also depends on the loaded add-on's vulnerability data. Incomplete checks remain unknown results.
+
+## Use the finding to decide what to verify next
+
+For an application you operate, confirm the actual runtime and vendor package status, apply the relevant fix, and repeat the scoped check. Updating the ZAP add-on improves detection; updating PHP addresses the application's PHP vulnerabilities.
+
+PHP 8.2.35 is the fixed control for these two CVEs, not a blanket deployment recommendation. PHP has issued additional security guidance since those fixes. Consult [PHP's security announcements](https://www.php.net/archive/2026.php) and your vendor when selecting a supported, patched runtime.
+
+The useful outcome is an assistant that can inspect the scanner, perform an explicitly approved update, and return evidence you can act on—with the distinction between a version finding, a missing signal and a verified patch kept visible.
