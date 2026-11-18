@@ -2,7 +2,7 @@
 title: MCP Gateway Core
 summary: "Embeddable Java governance contracts for MCP tool runtimes: tool identity, access rules, governance decisions, audit events, abuse protection, URL scoping, rate limits, and a separate Spring WebFlux adapter."
 date: 2026-06-22
-updated: 2026-10-15
+updated: 2026-11-17
 draft: false
 featured: true
 detailPage: true
@@ -33,14 +33,14 @@ audience:
   - Security-runtime builders separating policy decisions from scanner behavior
   - Platform engineers evaluating governance boundaries for MCP runtimes
 proofPoints:
-  - "The core and optional Spring WebFlux adapter are published to Maven Central; the current public-preview release is 0.11.0."
+  - "The core and optional Spring WebFlux adapter are available on Maven Central at version 0.11.1."
   - "The 0.10.0 adapter can check an operator-supplied active-tool registry before authorization and abuse protection."
   - "The core rate limiter offers one result containing both the consumption decision and retry delay."
   - "The core artifact has no runtime dependencies; the optional adapter keeps Spring dependencies separate."
   - "Snyk reports scan health separately from its vulnerability commit status."
 evidenceStats:
   - label: Published preview
-    value: "0.11.0"
+    value: "0.11.1"
     detail: Both artifacts are on Maven Central. Public-preview APIs remain subject to compatibility changes.
     icon: rocket
   - label: Tool availability
@@ -68,9 +68,9 @@ evidenceAssets:
     hrefLabel: Browse repository
   - type: governance
     label: Published artifact
-    title: Core 0.11.0 on Maven Central
+    title: Core 0.11.1 on Maven Central
     detail: Inspect the published core artifact, POM, checksums, and signatures.
-    href: https://repo1.maven.org/maven2/io/github/dtkmn/mcp-gateway-core/0.11.0/
+    href: https://repo.maven.apache.org/maven2/io/github/dtkmn/mcp-gateway-core/0.11.1/
     hrefLabel: Inspect artifact
   - type: docs
     label: Release history
@@ -110,12 +110,11 @@ before choosing an adapter version.
 
 ## Current public preview
 
-As of October 15, 2026, the latest published release is `0.11.0` for both the
-[core](https://repo1.maven.org/maven2/io/github/dtkmn/mcp-gateway-core/0.11.0/) and
-[Spring WebFlux adapter](https://repo1.maven.org/maven2/io/github/dtkmn/mcp-gateway-spring-webflux/0.11.0/).
-These are public-preview APIs subject to compatibility changes; development snapshots are separate. See the
-[release notes](https://github.com/dtkmn/mcp-gateway-core/blob/main/docs/RELEASE_NOTES.md)
-for API additions, protocol corrections, and migration requirements.
+Version `0.11.1` was published on November 17, 2026, for both the
+[core](https://repo.maven.apache.org/maven2/io/github/dtkmn/mcp-gateway-core/0.11.1/) and
+[Spring WebFlux adapter](https://repo.maven.apache.org/maven2/io/github/dtkmn/mcp-gateway-spring-webflux/0.11.1/).
+This patch updates the adapter's Spring and Jackson dependencies. Both libraries retain Java 17 support
+and their public APIs. See the [0.11.1 release notes](https://github.com/dtkmn/mcp-gateway-core/releases/tag/v0.11.1).
 
 <a id="unreleased-development"></a>
 
