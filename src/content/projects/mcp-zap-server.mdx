@@ -2,7 +2,7 @@
 title: MCP ZAP Server
 summary: Self-hosted ZAP workflows for AI agents, with authenticated crawling, finding comparisons that account for scanner changes, and governed report access.
 date: 2025-04-20
-updated: 2026-10-15
+updated: 2026-11-18
 draft: false
 featured: true
 detailPage: true
@@ -34,15 +34,15 @@ audience:
   - Platform engineers integrating security checks into developer tooling
   - Teams evaluating MCP beyond toy demos
 proofPoints:
-  - "v0.16.0 reports new or resolved findings only when measured ZAP and add-on inventories match; changed or unknown inventories fail enforced CI baseline gates."
-  - "Automation Framework validates whole-plan durations and runtime capabilities before dispatch, and no longer infers success from a finish timestamp alone."
-  - "The v0.16.0 runtime consumes MCP Gateway Core 0.11.0 for shared governance behavior."
+  - Finding comparisons use the measured ZAP and add-on inventories. A changed or unknown inventory fails enforced CI baseline checks.
+  - New scans use the queue with either in-memory or PostgreSQL storage. An uncertain start keeps its slot to prevent an accidental second scan.
+  - The v0.18.0 runtime uses MCP Gateway Core 0.11.1 for shared governance.
   - Supports API-key and JWT authentication modes, tool scopes, runtime policy bundles, URL validation, rate limits, workspace quotas, and audit events.
-  - "Client Spider was verified against Juice Shop with anonymous and authenticated direct and queued crawls."
+  - Client Spider supports browser crawling with an operator-managed login profile.
 evidenceStats:
   - label: Release track
-    value: "0.16.0"
-    detail: Published with scanner-aware finding comparisons, Automation Framework checks, scoped report corrections, and AMD64 and ARM64 images on Docker Hub and GHCR.
+    value: "0.18.0"
+    detail: Linux AMD64 and ARM64 images are available on Docker Hub and GHCR. The client plugins and Claude Desktop extension use the matching scanner release for fresh installs.
     icon: rocket
   - label: Guardrails
     value: Gateway
@@ -58,7 +58,7 @@ evidenceStats:
     icon: terminal
   - label: Browser crawling
     value: Client Spider
-    detail: Introduced in v0.13.0, with direct and queued crawling, scan-specific status and stop controls, and browser login verified against Juice Shop.
+    detail: Queued browser crawls support status and stop controls and operator-managed browser login.
     icon: terminal
 evidenceAssets:
   - type: repository
@@ -69,9 +69,9 @@ evidenceAssets:
     hrefLabel: Inspect repository
   - type: governance
     label: Release evidence
-    title: Published v0.16.0 — scanner-aware findings and safer automation
-    detail: Release notes cover scanner comparability, CI baseline migration, Automation Framework limits and status, and scoped report corrections.
-    href: https://github.com/dtkmn/mcp-zap-server/releases/tag/v0.16.0
+    title: MCP ZAP Server v0.18.0
+    detail: The release includes the Claude Desktop extension, its setup guide and both checksums. The upgrade guide covers queue behavior and PostgreSQL migration.
+    href: https://github.com/dtkmn/mcp-zap-server/releases/tag/v0.18.0
     hrefLabel: Read release notes
   - type: docs
     label: Docs surface
@@ -92,7 +92,7 @@ evidenceAssets:
   - type: docs
     label: Available since v0.13.0
     title: Client Spider and browser authentication
-    detail: Setup, direct and queued workflows, browser login requirements, and the distinction between crawl status and shared findings.
+    detail: Setup, browser login requirements, crawl status and how to read shared findings.
     href: https://danieltse.org/mcp-zap-server/scanning/client-spider/
     hrefLabel: Read Client Spider guide
 ---
@@ -109,53 +109,40 @@ scanner-specific runtime.
 
 ## Get started
 
-As of October 15, 2026, the latest published release is
-[v0.16.0](https://github.com/dtkmn/mcp-zap-server/releases/tag/v0.16.0).
+The [v0.18.0 release](https://github.com/dtkmn/mcp-zap-server/releases/tag/v0.18.0)
+includes the Claude Desktop extension, its setup guide and checksums.
 Use the [Self-Serve First Run guide](https://danieltse.org/mcp-zap-server/getting-started/self-serve-first-run/)
 for the Docker Compose demo scan, and the
 [MCP Client Setup guide](https://danieltse.org/mcp-zap-server/getting-started/mcp-client-authentication/)
 for authenticated client connections.
 
-Codex users can manually install the optional, skills-only
-[MCP ZAP Connect plugin](https://github.com/dtkmn/mcp-zap-server/tree/main/plugins/mcp-zap-connect#codex-local-installation).
-The setup workflow has been tested locally. With Docker Engine already running and Docker Compose
-installed, ask the agent to check prerequisites, run the release setup, configure your private local
-MCP connection, and verify it with a status call. Scans require a separate request for an authorized target.
+For Codex or Claude Code, install
+[MCP ZAP Connect from the v0.18.0 tag](https://github.com/dtkmn/mcp-zap-server/tree/v0.18.0/plugins/mcp-zap-connect).
+Fresh setups use the matching scanner checkout and image. With Docker and Compose available,
+request setup and check the connection with a status call.
 
-This release consumes MCP Gateway Core and its WebFlux adapter at `0.11.0`.
+This release uses MCP Gateway Core and its WebFlux adapter at `0.11.1`.
 See the [Gateway project page](/projects/mcp-gateway-core/)
 for the library's integration choices and release details.
 
-## What v0.16.0 changes
+## What v0.18.0 changes
 
-Findings snapshots record the running ZAP engine and installed add-ons. New or resolved finding
-counts require matching complete scanner inventories; changed or unknown inventories remain
-informational and fail enforced CI baseline gates. Matching inventory still does not prove equal
-scan coverage or application remediation.
+Every new crawl and active scan goes through the queue with either storage backend.
+If ZAP may have accepted a scan but its reply is lost, the server holds the job and reserves its
+slot. An operator can see that the outcome is uncertain. A restart can leave that job on hold.
 
-Automation Framework validates whole-plan durations and runtime capabilities before dispatch,
-and leaves success unknown when native status cannot prove it. Duration limits are cooperative,
-not a hard traffic cutoff. Target-scoped MCP reports also retain alerts recorded at an origin's
-empty root path. Upgrade the server and CI gate together, and review the
-[release and upgrade guide](https://danieltse.org/mcp-zap-server/releases/0.16.0/)
-for baseline migration and plan requirements.
+When upgrading PostgreSQL from v0.17.1, back up the database, stop the old controllers and apply
+migrations through V9 before starting the new workers. The
+[release and upgrade guide](https://danieltse.org/mcp-zap-server/releases/0.18.0/)
+also covers tool compatibility, storage and recovery limits.
 
 ## Client Spider and browser authentication
 
-**v0.13.0** introduced **Client Spider** for JavaScript-driven applications, with direct and queued crawls,
-status and cancellation, and operator-managed browser login profiles. These profiles currently support
-Client Spider; form-login profiles remain the path for guided authenticated active scans. Upgrade all
-workers sharing a scan queue before submitting Client Spider jobs. The
-[Client Spider guide](https://danieltse.org/mcp-zap-server/scanning/client-spider/) covers setup,
-authentication, and execution modes.
-
-Juice Shop validation covered anonymous and authenticated crawls in both modes. Crawl completion does
-not establish coverage; inspect discovered content and authenticated requests. Findings enter shared
-ZAP reports after passive analysis. There is no dedicated Client Spider discovery-list tool or isolated
-per-crawl report, and testing did not establish a coverage advantage over other crawlers. In the tested
-Juice Shop setup, a documented
-[pre-login visit workaround](https://danieltse.org/mcp-zap-server/scanning/client-spider/#browser-storage-alerts-missing-during-login)
-recovered browser-storage alerts in fresh sessions; it is not automatic.
+Client Spider supports JavaScript-driven applications and operator-managed browser login profiles.
+Use the crawl’s operation ID to check its status or request cancellation. Findings appear in shared
+ZAP reports after passive analysis. The
+[Client Spider guide](https://danieltse.org/mcp-zap-server/scanning/client-spider/) covers browser
+prerequisites, authentication and how to interpret results.
 
 ## Releases and support
 
