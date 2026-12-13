@@ -2,7 +2,7 @@
 title: MCP ZAP Server
 summary: Self-hosted ZAP workflows for AI agents, with authenticated crawling, finding comparisons that account for scanner changes, and governed report access.
 date: 2025-04-20
-updated: 2026-11-18
+updated: 2026-12-13
 draft: false
 featured: true
 detailPage: true
@@ -35,14 +35,14 @@ audience:
   - Teams evaluating MCP beyond toy demos
 proofPoints:
   - Finding comparisons use the measured ZAP and add-on inventories. A changed or unknown inventory fails enforced CI baseline checks.
-  - New scans use the queue with either in-memory or PostgreSQL storage. An uncertain start keeps its slot to prevent an accidental second scan.
-  - The v0.18.0 runtime uses MCP Gateway Core 0.11.1 for shared governance.
+  - In v0.19.0, SQLite or PostgreSQL stores queued jobs and report history. A job keeps its slot if the scanner loses track of it.
+  - MCP ZAP Server v0.19.0 uses MCP Gateway Core 0.11.1 for shared governance.
   - Supports API-key and JWT authentication modes, tool scopes, runtime policy bundles, URL validation, rate limits, workspace quotas, and audit events.
   - Client Spider supports browser crawling with an operator-managed login profile.
 evidenceStats:
   - label: Release track
-    value: "0.18.0"
-    detail: Linux AMD64 and ARM64 images are available on Docker Hub and GHCR. The client plugins and Claude Desktop extension use the matching scanner release for fresh installs.
+    value: "0.19.0"
+    detail: Use matching versions of the scanner, client plugins and Claude Desktop bundle.
     icon: rocket
   - label: Guardrails
     value: Gateway
@@ -68,11 +68,11 @@ evidenceAssets:
     href: https://github.com/dtkmn/mcp-zap-server
     hrefLabel: Inspect repository
   - type: governance
-    label: Release evidence
-    title: MCP ZAP Server v0.18.0
-    detail: The release includes the Claude Desktop extension, its setup guide and both checksums. The upgrade guide covers queue behavior and PostgreSQL migration.
-    href: https://github.com/dtkmn/mcp-zap-server/releases/tag/v0.18.0
-    hrefLabel: Read release notes
+    label: Latest release
+    title: Scanner and client downloads
+    detail: Get the scanner release notes, matching Claude Desktop bundle, setup guide and checksums.
+    href: https://github.com/dtkmn/mcp-zap-server/releases/latest
+    hrefLabel: View latest release
   - type: docs
     label: Docs surface
     title: Separate documentation and operator runbooks
@@ -109,32 +109,23 @@ scanner-specific runtime.
 
 ## Get started
 
-The [v0.18.0 release](https://github.com/dtkmn/mcp-zap-server/releases/tag/v0.18.0)
-includes the Claude Desktop extension, its setup guide and checksums.
-Use the [Self-Serve First Run guide](https://danieltse.org/mcp-zap-server/getting-started/self-serve-first-run/)
-for the Docker Compose demo scan, and the
-[MCP Client Setup guide](https://danieltse.org/mcp-zap-server/getting-started/mcp-client-authentication/)
-for authenticated client connections.
+For v0.19.0, start with the [Docker Compose walkthrough](https://danieltse.org/mcp-zap-server/getting-started/self-serve-first-run/)
+or [guided setup for Codex and Claude Code](https://danieltse.org/mcp-zap-server/getting-started/agent-guided-setup/).
+Verify the connection with `zap_passive_scan_status` before using the bundled demo.
 
-For Codex or Claude Code, install
-[MCP ZAP Connect from the v0.18.0 tag](https://github.com/dtkmn/mcp-zap-server/tree/v0.18.0/plugins/mcp-zap-connect).
-Fresh setups use the matching scanner checkout and image. With Docker and Compose available,
-request setup and check the connection with a status call.
+## What changes in v0.19.0
 
-This release uses MCP Gateway Core and its WebFlux adapter at `0.11.1`.
-See the [Gateway project page](/projects/mcp-gateway-core/)
-for the library's integration choices and release details.
+One local MCP server can keep its jobs and report history in SQLite. Multiple workers can use
+PostgreSQL. Both support date filters and cursor-based pagination, so clients can request
+one page of history at a time.
 
-## What v0.18.0 changes
+If ZAP no longer recognizes a saved scan ID, the job enters `TRACKING_LOST` and keeps its last
+known progress. An approved operator can release the slot after independently confirming
+that the original scan stopped. The final outcome stays unknown.
 
-Every new crawl and active scan goes through the queue with either storage backend.
-If ZAP may have accepted a scan but its reply is lost, the server holds the job and reserves its
-slot. An operator can see that the outcome is uncertain. A restart can leave that job on hold.
-
-When upgrading PostgreSQL from v0.17.1, back up the database, stop the old controllers and apply
-migrations through V9 before starting the new workers. The
-[release and upgrade guide](https://danieltse.org/mcp-zap-server/releases/0.18.0/)
-also covers tool compatibility, storage and recovery limits.
+Read the [v0.19.0 upgrade guide](https://danieltse.org/mcp-zap-server/releases/0.19.0/)
+before replacing an existing installation. The old in-memory queue cannot transfer to SQLite.
+For PostgreSQL, stop old workers and select the `postgres` profile before starting the new version.
 
 ## Client Spider and browser authentication
 
