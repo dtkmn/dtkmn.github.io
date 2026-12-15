@@ -1,0 +1,50 @@
+<span class="look" aria-hidden="true"></span>
+
+<style>
+  /* The two poses have different neck pivots. Sample just the 128 × 88
+     area around each head, using the same bottom alignment as the wall. */
+  .look { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .look {
+      --w: 1672;
+      --h: 941;
+      --x: 128;
+      --y: 388;
+      --scale: 1;
+      --dip: 5deg;
+      display: block;
+      position: absolute;
+      pointer-events: none;
+      width: calc(12800% / var(--w));
+      height: calc(8800% * var(--scale) / var(--h));
+      left: calc(100% * var(--x) / var(--w));
+      bottom: calc(100% * (var(--h) - var(--y) - 88) * var(--scale) / var(--h));
+      background: url("/room/night.webp") no-repeat;
+      background-size: calc(100% * var(--w) / 128) calc(100% * var(--h) / 88);
+      background-position: calc(100% * var(--x) / (var(--w) - 128)) calc(100% * var(--y) / (var(--h) - 88));
+      transform-origin: 34% 64%;
+      clip-path: polygon(3% 48%, 13% 21%, 37% 14%, 68% 18%, 78% 52%,
+                         93% 78%, 91% 100%, 72% 95%, 57% 88%, 38% 73%, 11% 57%);
+      opacity: 0;
+      animation: glance 19s steps(4, end) infinite;
+    }
+    :global([data-theme="light"]) .look {
+      --w: 1586;
+      --h: 992;
+      --x: 120;
+      --y: 416;
+      --scale: 1.063;
+      --dip: 7deg;
+      background-image: url("/room/day.webp");
+      transform-origin: 34% 75%;
+      clip-path: polygon(2% 76%, 8% 41%, 35% 19%, 56% 25%, 84% 15%,
+                         91% 34%, 91% 64%, 70% 69%, 64% 91%, 48% 83%, 27% 82%, 5% 86%);
+    }
+  }
+  @keyframes glance {
+    0%, 49%, 58%, 100% { opacity: 0; transform: rotate(0); }
+    50%, 57% { opacity: 1; transform: rotate(0); }
+    51%, 53% { opacity: 1; transform: rotate(var(--dip)); }
+    54%, 56% { opacity: 1; transform: rotate(2deg); }
+  }
+</style>

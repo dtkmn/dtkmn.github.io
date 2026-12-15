@@ -1,0 +1,177 @@
+/* The archive, articles and editor's letter share one length of fanfold paper. */
+html:has(body.press) {
+  --sheet: min(94vw, 67.5rem);
+  --desk: #683820;
+  background: var(--desk);
+}
+html:has(body.press)::before, html:has(body.press)::after {
+  content: "";
+  z-index: -1;
+  position: fixed;
+  inset-block: 0;
+  width: 50%;
+  pointer-events: none;
+  background: var(--desk) url("/room/paper.webp") left top / max(100vw, (100vw - var(--sheet) + 4rem) * 3.55) max(100lvh, 60vw) no-repeat;
+  filter: brightness(.73) saturate(.77);
+}
+html:has(body.press)::before { left: 0; }
+html:has(body.press)::after { right: 0; background-position: right top; }
+html[data-theme="dark"]:has(body.press)::before, html[data-theme="dark"]:has(body.press)::after {
+  filter: brightness(.37) saturate(.8);
+}
+body.press {
+  --paper: #fff3df;
+  --ink-strong: #101932;
+  --ink: #192138;
+  --quiet: #565044;
+  --spot: #00665d;
+  --accent: var(--spot);
+  --accent-strong: var(--spot);
+  --pencil: #e85332;
+  --rule: #16203b;
+  --border: #17203a52;
+  --rail: clamp(21px, 2.65vw, 33px);
+  --gutter: clamp(2.7rem, 5.6vw, 5rem);
+  --hole: clamp(3px, .6vw, 6px);
+  --pitch: clamp(1.55rem, 3.2vw, 2.27rem);
+  --selection-bg: #ffce88;
+  background: transparent;
+  width: var(--sheet);
+  margin-inline: auto;
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  box-shadow: 0 0 0.35rem #27120485, 0 0 1.9rem #150a0299;
+  color: var(--ink-strong);
+}
+[data-theme="dark"] body.press {
+  --paper: #18181c;
+  --ink-strong: #fff0da;
+  --ink: #f4ecdf;
+  --quiet: #c8c1b2;
+  --spot: #93e6a8;
+  --pencil: #83e29d;
+  --rule: #f3e4ce;
+  --border: #f3e4ce5c;
+  --selection-bg: #205b48;
+}
+/* Only cut the paper, leaving the reading area and focus outlines intact. */
+.press::before, .press::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+}
+.press::before {
+  --punch: radial-gradient(circle, transparent calc(var(--hole) - .6px), #000 var(--hole));
+  background: var(--paper) url('/zine/grain.svg') repeat;
+  background-blend-mode: multiply;
+  mask: var(--punch) left top / var(--rail) var(--pitch) repeat-y,
+        var(--punch) right top / var(--rail) var(--pitch) repeat-y,
+        linear-gradient(#000, #000) center / calc(100% - var(--rail) * 2 + 1px) 100% no-repeat;
+}
+[data-theme="dark"] .press::before { background-blend-mode: screen; }
+.press::after {
+  inset-inline: var(--rail);
+  border-inline: 1px dashed var(--border);
+  opacity: .68;
+}
+.press > .mast, .press > .journal {
+  width: calc(100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+html[data-theme] body.press > .mast {
+  z-index: auto;
+  background: transparent;
+  color: var(--ink-strong);
+}
+.press > .mast {
+  --tone: var(--spot);
+  border-bottom: 1.8px solid var(--rule);
+  font-size: clamp(1rem, 1.45vw, 1.16rem);
+  gap: clamp(1.5rem, 3.4vw, 3.3rem);
+  height: clamp(3.9rem, 5.4vw, 4.9rem);
+  padding-inline: 0;
+}
+.press .mast .bird { width: 3.6rem; height: 2.2rem; background-size: contain; }
+.press .mast nav a { text-underline-offset: .3em; }
+.press .mast nav a[aria-current] { text-decoration-color: var(--pencil); text-decoration-thickness: 2px; }
+.press .mast a:hover, .press .mast button:hover { color: var(--spot); }
+.press .mast .local { margin-inline-end: -.4em; }
+.press .mast button { margin: 0 0 0 -1.2rem; }
+.press .journal main { gap: 0; }
+.press > .journal > footer { border-top: 1px solid var(--border); padding-top: .8rem; margin: 2rem 0 1.4rem; font-size: .95rem; }
+.press :is(a, button, summary):focus-visible { outline: 2px solid var(--spot); outline-offset: .23rem; }
+.press .rule { border-block: 2px solid var(--rule); height: 7px; }
+.press .pencil {
+  display: block;
+  position: absolute;
+  color: var(--pencil);
+  height: .27em;
+  pointer-events: none;
+  overflow: visible;
+}
+.press .toolrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  font: 500 clamp(.9rem, 1.6vw, 1.07rem)/1.45 var(--mono);
+  padding: .7rem 0;
+}
+.press .toolrow :is(a,button) {
+  display: inline-flex;
+  gap: .55em;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: .24em;
+  text-decoration: underline;
+}
+.press .toolrow a { color: var(--spot); }
+.press .toolrow a span { display: inline-block; }
+.press .toolrow button { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.press .toolrow :is(a,button):hover { text-decoration-thickness: 2px; }
+.press .toolrow svg { width: 1.25em; height: 1.25em; }
+@media(max-width: 930px) {
+  .press .mast { gap: 1.5rem; }
+  .press .mast .local { display: none; }
+  .press .mast button { margin-left: 0; }
+}
+@media(max-width: 730px) {
+  html:has(body.press) { --sheet: 100%; --desk: #75412c; }
+  html:has(body.press)::before, html:has(body.press)::after { display: none; }
+  html[data-theme="dark"]:has(body.press) { --desk: #997454; }
+  .press .mast { gap: .7rem; height: 3.6rem; font-size: clamp(.85rem, 3.7vw, 1rem); }
+  .press .mast .bird { width: 2.45rem; height: 1.6rem; }
+  .press .mast nav { gap: 3.25vw; margin-inline: auto; }
+  .press .mast .home { margin-right: 0; }
+  .press .mast button { width: 2.2rem; }
+  body.press { --gutter: clamp(1.6rem, 6vw, 2.7rem); --rail: 14px; --hole: 2.5px; --pitch: 23px; }
+  .press .toolrow { padding: .33rem 0; }
+}
+@media(max-width: 480px) {
+  .press .mast .handle { display: none; }
+  .press .mast { gap: .45rem; }
+  .press .mast nav { gap: 3.5vw; }
+}
+@media(max-width: 355px) {
+  .press .mast { font-size: .8rem; }
+  .press .mast nav { gap: .75rem; }
+  .press .mast .bird { width: 1.9rem; }
+  .press .mast button { width: 1.9rem; }
+  .press .toolrow { font-size: .81rem; gap: .45em; }
+}
+@media print {
+  html:has(body.press), body.press {
+    --ink-strong: #000 !important; --ink: #111 !important;
+    --quiet: #444 !important; --rule: #111 !important; --spot: #111 !important;
+    --accent-strong: #111 !important;
+    color-scheme: light; width: 100%; box-shadow: none; background: #fff;
+    overflow: visible;
+  }
+  html:has(body.press)::before, html:has(body.press)::after, .press::before, .press::after,
+  .press > .mast, .press .toolrow, .press > .journal > footer, .press .pencil { display: none; }
+  .press > .journal { width: 100%; container-type: normal; }
+  .press .journal main { display: block; }
+}

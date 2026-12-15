@@ -1,47 +1,407 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import ProjectCard from "@/components/ProjectCard.astro";
 import { getFlagshipProjects, getSupportingProjects } from "@/lib/content";
+import { analyticsEvents } from "@/config/analytics";
 
-const [flagshipProjects, supportingProjects] = await Promise.all([
-  getFlagshipProjects(),
-  getSupportingProjects(),
-]);
+const [main, other] = await Promise.all([getFlagshipProjects(), getSupportingProjects()]);
+const notes: Record<string, { folder: string; story: string }> = {
+  "mcp-zap-server": {
+    folder: "ZAP",
+    story: "I can ask my coding assistant what ZAP found in my app. The interesting question for me is how much it should be allowed to do on my behalf.",
+  },
+  "mcp-gateway-core": {
+    folder: "GATEWAY",
+    story: "Who gets to use which tools? I wrote a Java library so different MCP servers can share the same rules and explain why a request was allowed or denied.",
+  },
+  "rtb-ingress-benchmark": {
+    folder: "RTB",
+    story: "I started with a race between Java and Go. Seven versions of the same service later, I had three different places to stop the clock.",
+  },
+  loopwright: {
+    folder: "LOOP",
+    story: "When an AI changes its answer on the third try, I want to see the first two. Loopwright keeps the drafts, the evidence and the checks in one place.",
+  },
+  "spring-boot-playground": {
+    folder: "SPRING",
+    story: "When I start a Spring service, I can take either of two paths here. One uses MVC and JPA. The other uses WebFlux and R2DBC for reactive work.",
+  },
+  "agent-nexus": {
+    folder: "NEXUS",
+    story: "What does a conversation between software agents look like? This is my experiment in watching them work together in real time.",
+  },
+};
+const projects = [
+  ...[...main, ...other].map(({ id, data }) => ({
+    id,
+    title: data.title,
+    folder: notes[id]?.folder ?? id.toUpperCase(),
+    story: notes[id]?.story ?? data.summary,
+    open: data.detailPage ? `/projects/${id}/` : data.repoUrl,
+    action: data.detailPage ? "Open project" : "Open on GitHub",
+    extra: data.detailPage ? { label: "GitHub", href: data.repoUrl } : null,
+  })),
+  {
+    id: "astraform",
+    title: "Astraform",
+    folder: "ASTRA",
+    story: "If a bank gets faster at answering requests, who ends up waiting longer? I’m building Astraform to find out how a change to an AI system affects the people using it.",
+    open: "https://astraform.ai/",
+    action: "Visit Astraform",
+    extra: { label: "Read the story", href: "/posts/simulate-customer-outcomes-before-shipping-ai-agents/" },
+  },
+];
 ---
-
-<BaseLayout
-  title="Projects"
-  description="Curated open-source projects by Daniel Tse across AI systems, JVM backend engineering, and cloud delivery."
->
-  <section class="page-lead">
-    <p class="eyebrow">Projects</p>
-    <h1>Curated OSS work with enough substance to inspect.</h1>
-    <p class="page-lead-summary">
-      Explore AI tools, backend benchmarks, and service templates through their source code,
-      documentation, and release history. More repositories are available on
-      <a href="https://github.com/dtkmn" rel="noreferrer noopener" target="_blank">GitHub</a>.
-    </p>
-  </section>
-
-  <section class="section-block">
-    <div class="section-heading">
-      <p class="eyebrow">Flagship work</p>
-      <h2>The systems that carry the public claims.</h2>
-    </div>
-    <div class="feature-grid">
-      {flagshipProjects.map((project) => <ProjectCard project={project} variant="feature" />)}
-    </div>
-  </section>
-
-  {supportingProjects.length > 0 && (
-    <section class="section-block">
-      <div class="section-heading">
-        <p class="eyebrow">Supporting projects</p>
-        <h2>Useful experiments, templates, and adjacent work.</h2>
+<BaseLayout title="Projects" description="Things I’ve built, what got me started, and where to find the code.">
+  <div class="desktop">
+    <section class="manager" aria-labelledby="manager-title">
+      <header class="titlebar">
+        <svg class="drive" viewBox="0 0 24 18" aria-hidden="true">
+          <path fill="#10122c" d="M0 9h2V7h2V5h2V3h2V1h16v13h-2v2h-2v2H0z"/>
+          <path fill="#eeeada" d="M3 9h1V8h2V6h2V4h2V3h12v8H3z"/>
+          <path fill="#969791" d="M19 10h1V8h2V6h1v7h-2v2h-2z"/>
+          <path fill="#11152c" d="M1 10h18v7H1z"/>
+          <path fill="#fff" d="M1 11h16v5H1z"/>
+          <path fill="#15172e" d="M3 12h9v2H3z"/>
+          <path fill="#03a175" d="M14 13h2v2h-2z"/>
+        </svg>
+        <h1 id="manager-title">File Manager <span>—</span> Projects</h1>
+        <a class="close raised" href="/" aria-label="Close File Manager and return to the room" title="Back to the room">
+          <svg aria-hidden="true" viewBox="0 0 16 16">
+            <path fill="currentColor" d="M1 1h3v2h2v2h4V3h2V1h3v3h-2v2h-2v4h2v2h2v3h-3v-2h-2v-2H6v2H4v2H1v-3h2v-2h2V6H3V4H1z"/>
+          </svg>
+        </a>
+      </header>
+      <div class="toolbar">
+        <a href="/" class="back">
+          <svg aria-hidden="true" viewBox="0 0 20 16">
+            <path fill="currentColor" d="M6 0h2v4h5v1h3v2h2v2h1v6h-2v-2h-1v-1h-3v-1H8v4H6v-2H4v-2H2V9H0V6h2V4h2V2h2z"/>
+          </svg>
+          Back to the room
+        </a>
+        <span class="location" aria-hidden="true">C:\PROJECTS</span>
       </div>
-      <div class="project-grid">
-        {supportingProjects.map((project) => <ProjectCard project={project} />)}
+      <div class="panes">
+        <div class="folders inset" data-folders aria-label="Project folders" role="navigation">
+          {projects.map(({id, title, open}, index) => (
+            <a href={open} data-project={id} id={`tab-${id}`} class="folder" aria-controls={`preview-${id}`} aria-current={index === 0 ? "true" : undefined}>
+              <svg viewBox="0 0 24 20" aria-hidden="true">
+                <path fill="#131624" d="M0 1h9v1h2v2h10v14H0z"/>
+                <path fill="#e7a331" d="M1 2h7v1h2v2h10v12H1z"/>
+                <path fill="#fff6bc" d="M1 2h7v1H2v12H1z"/>
+                <path class="lid" fill="#191626" d="M0 6h6V5h2V4h13v14H0z"/>
+                <path class="lid" fill="#ffda64" d="M1 7h6V6h2V5h11v12H1z"/>
+                <path class="lid" fill="#fffbd4" d="M1 7h6v1H2v8H1zm6-1h2v1H7zm2-1h11v1H9z"/>
+                <path class="lid" fill="#e69827" d="M2 16h17V7h1v10H2z"/>
+                <g class="open-lid">
+                  <path fill="#161b28" d="M3 8h2V7h19v4h-1v4h-1v3H0v-4h1v-3h1V9h1z"/>
+                  <path fill="#ffe681" d="M4 9h2V8h17v2h-1v3h-1v4H2v-3h1v-3h1z"/>
+                  <path fill="#fffce5" d="M6 8h17v1H6zm-2 1h2v2H4zm-1 2h1v3H3z"/>
+                  <path fill="#dc8c1d" d="M2 16h19v1H2z"/>
+                </g>
+              </svg>
+              <span>{title}</span>
+            </a>
+          ))}
+        </div>
+        <div class="reader inset">
+          {projects.map(({id, title, folder, story, open, action, extra}, index) => (
+            <section class="document" id={`preview-${id}`} aria-labelledby={`tab-${id}`} hidden={index !== 0}>
+              <div class="filename">{folder}\README.TXT</div>
+              <div class="file">
+                <svg class="pc" viewBox="0 0 40 36" aria-hidden="true">
+                  <path fill="#101527" d="M6 1h28v2h2v21h-2v2h-5v2h7v2h2v5H2v-5h2v-2h7v-2H6v-2H4V3h2z"/>
+                  <path fill="#969da3" d="M6 3h28v21H6zm7 22h14v3H13zM4 30h32v3H4z"/>
+                  <path fill="#fff7df" d="M6 3h27v1H7v19H6zm7 22h12v1H13zM4 30h32v1H4z"/>
+                  <path fill="#e1dac5" d="M7 4h25v18H7z"/>
+                  <path fill="#12172d" d="M9 6h21v14H9zm10 25h11v1H19z"/>
+                  <path fill="#32d980" d="M28 21h2v1h-2zm4 10h2v1h-2z"/>
+                  <g fill="#65f5be">
+                    {id === "mcp-zap-server" && <path fill="#ffdf60" d="M19 7h6v1h-1v1h-1v1h-1v1h-1v1h4v1h-2v1h-1v1h-1v1h-2v1h-1v1h-2v1h-1v-2h1v-2h1v-1h-3v-1h1v-2h2V9h2z"/>}
+                    {id === "mcp-gateway-core" && <path d="M15 8h3v2h-2v6h2v2h-3v-2h-2v-6h2zm6 0h3v2h2v6h-2v2h-3v-2h2v-6h-2zm-3 4h3v2h-3z"/>}
+                    {id === "rtb-ingress-benchmark" && <path d="M13 14h3v4h-3zm5-3h3v7h-3zm5-3h3v10h-3z"/>}
+                    {id === "loopwright" && <path fill-rule="evenodd" d="M14 9h11v1h1v6h-1v1H14v-1h-1v-6h1zm2 2v4h7v-4zm-1 1h2v2h-2zm7 0h2v2h-2z"/>}
+                    {id === "spring-boot-playground" && <path d="M12 9h5v1h2v3h-5v-1h-2zm9-2h6v3h-1v1h-2v1h-4V8h1zm-3 5h3v6h-3z"/>}
+                    {id === "agent-nexus" && <path d="M18 7h3v3h-1v2h6v3h1v3h-3v-3h1v-2H14v2h1v3h-3v-3h1v-3h6v-2h-1z"/>}
+                    {id === "astraform" && <path fill="#ffdf60" d="M19 7h2v3h1v1h1v1h4v2h-4v1h-1v1h-1v3h-2v-3h-1v-1h-1v-1h-4v-2h4v-1h1v-1h1z"/>}
+                  </g>
+                </svg>
+                <h2>{title}</h2>
+                <p>{story}</p>
+                <div class="actions">
+                  <a href={open} class="raised primary"
+                    data-goatcounter-click={!extra ? analyticsEvents.projectResource(id, "repository") : undefined}>
+                    {action}
+                    <svg viewBox="0 0 16 12" aria-hidden="true">
+                      <path fill="currentColor" d="M8 0h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2H8v-2h2V8h2V7H0V5h12V4h-2V2H8z"/>
+                    </svg>
+                  </a>
+                  {extra && (
+                    <a class="supplement" href={extra.href}
+                      data-goatcounter-click={extra.label === "GitHub" ? analyticsEvents.projectResource(id, "repository") : undefined}>
+                      {extra.label}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+      <div class="status">
+        <span>{projects.length} folders</span>
+        <span class="hint" hidden>↑ ↓ Browse &nbsp; Enter to open</span>
       </div>
     </section>
-  )}
+  </div>
 </BaseLayout>
+
+<script>
+  const folders = document.querySelector<HTMLElement>("[data-folders]");
+  if (folders) {
+    const tabs = Array.from(folders.querySelectorAll<HTMLAnchorElement>("[data-project]"));
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")!)!);
+    const hint = document.querySelector<HTMLElement>(".manager .hint");
+    if (hint) hint.hidden = false;
+
+    const select = (tab: HTMLAnchorElement, updateHash = true) => {
+      tabs.forEach((item, i) => {
+        const active = item === tab;
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+      if (updateHash) history.replaceState(history.state, "", "#" + tab.dataset.project);
+    };
+
+    folders.setAttribute("role", "tablist");
+    folders.setAttribute("aria-orientation", "vertical");
+    tabs.forEach((tab, i) => {
+      tab.removeAttribute("aria-current");
+      tab.setAttribute("role", "tab");
+      panels[i].setAttribute("role", "tabpanel");
+      tab.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        select(tab);
+      });
+      tab.addEventListener("dblclick", () => location.assign(tab.href));
+      tab.addEventListener("keydown", event => {
+        if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        const next = new Map([
+          ["ArrowUp", (i + tabs.length - 1) % tabs.length],
+          ["ArrowDown", (i + 1) % tabs.length],
+          ["Home", 0],
+          ["End", tabs.length - 1],
+        ]).get(event.key);
+        if (next !== undefined) {
+          event.preventDefault();
+          select(tabs[next]);
+          tabs[next].focus();
+        } else if (event.key === " ") {
+          event.preventDefault();
+          select(tab);
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          location.assign(tab.href);
+        }
+      });
+    });
+    const restore = () => select(tabs.find(tab => tab.dataset.project === location.hash.slice(1)) ?? tabs[0], false);
+    restore();
+    window.addEventListener("hashchange", restore);
+  }
+</script>
+
+<style>
+  .desktop {
+    --paper: #fffef6;
+    --text: #10172b;
+    --title: #17287e;
+    --selected: #17287e;
+    --metal: #d6d5cc;
+    --edge: #fffef5;
+    --shade: #797970;
+    --wall: #a4c8bc;
+    --shade-dot: #619b903f;
+    position: relative;
+    isolation: isolate;
+    padding: clamp(2rem, 7svh, 6rem) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-height: 76svh;
+    color: var(--text);
+    font: 400 1rem/1.45 "IBM Plex Sans", sans-serif;
+  }
+  :global([data-theme="dark"]) .desktop {
+    --paper: #101e22;
+    --text: #f4f2db;
+    --title: #132050;
+    --selected: #086560;
+    --metal: #bbbeb4;
+    --edge: #e5ebd9;
+    --shade: #606969;
+    --wall: #082b2c;
+    --shade-dot: #d0ffe619;
+  }
+  .desktop::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    background: radial-gradient(var(--shade-dot) 0.8px, transparent 1px) 0 0 / 4px 4px var(--wall);
+    border-block: 1px solid #131c2e;
+  }
+  .manager {
+    width: min(100%, 62rem);
+    min-width: 0;
+    background: var(--metal);
+    padding: 5px;
+    color: #10172b;
+    border: 2px solid #080d1b;
+    box-shadow: inset 2px 2px var(--edge), inset -2px -2px var(--shade), 8px 9px #070d1f66;
+  }
+  .manager svg { flex: none; display: block; shape-rendering: crispEdges; }
+  .manager a:focus-visible { outline: 2px dashed currentColor; outline-offset: 2px; }
+  .titlebar, .toolbar, .back, .folder, .actions, .primary, .status {
+    display: flex;
+    align-items: center;
+  }
+  .titlebar {
+    padding: 0.26rem 0.36rem 0.26rem 0.7rem;
+    color: #fffef8;
+    background: var(--title);
+    gap: 0.7rem;
+  }
+  .drive { width: 1.7rem; }
+  h1 { flex: 1; margin: 0; font: 600 clamp(1.04rem, 2vw, 1.3rem)/1.25 "IBM Plex Sans", sans-serif; }
+  .raised {
+    color: #10172b;
+    background: var(--metal);
+    border: 1px solid #060916;
+    box-shadow: inset 2px 2px var(--edge), inset -2px -2px var(--shade);
+  }
+  .raised:hover { background: #f0f0e5; }
+  .raised:active { box-shadow: inset 2px 2px var(--shade), inset -2px -2px var(--edge); }
+  .close { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; }
+  .close svg { width: 1rem; }
+  .manager .close:focus-visible { outline-color: #fff; }
+  .toolbar, .status { justify-content: space-between; }
+  .toolbar { padding: 0 0.7rem; gap: 1rem; }
+  .back { font-weight: 500; gap: 0.55rem; padding-block: 0.7rem; }
+  .back svg { width: 1.12rem; }
+  .back:hover, .supplement { text-decoration: underline; text-underline-offset: 0.18em; }
+  .location, .filename, .status { font: 500 0.9rem/1.45 var(--mono); }
+  .panes { display: grid; grid-template-columns: minmax(17rem, 35%) minmax(0, 1fr); gap: 0.4rem; }
+  .inset, .status {
+    box-shadow: inset 2px 2px var(--shade), inset -2px -2px var(--edge);
+    border: 1px solid #5d6364;
+  }
+  .inset { background: var(--paper); color: var(--text); min-width: 0; }
+  .folders {
+    display: flex;
+    flex-direction: column;
+    padding: 0.85rem 0.6rem 0.85rem 1.65rem;
+    position: relative;
+  }
+  .folder {
+    gap: 0.65rem;
+    flex: 1;
+    position: relative;
+    min-height: 3.15rem;
+    padding: 0.45rem 0.4rem;
+    font-weight: 500;
+  }
+  .folder::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -0.78rem;
+    border-left: 1px dotted currentColor;
+    opacity: 0.7;
+  }
+  .folder:last-child::before { bottom: 50%; }
+  .folder::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -0.78rem;
+    width: 0.8rem;
+    border-top: 1px dotted currentColor;
+    opacity: 0.7;
+  }
+  .folder svg { width: 1.9rem; }
+  .folder span { overflow-wrap: anywhere; }
+  .folder:is([aria-selected="true"], [aria-current]) {
+    background: var(--selected);
+    color: white;
+  }
+  .folder:is([aria-selected="true"], [aria-current])::before, .folder:is([aria-selected="true"], [aria-current])::after {
+    border-color: var(--text);
+  }
+  .folder .open-lid, .folder:is([aria-selected="true"], [aria-current]) .lid { display: none; }
+  .folder:is([aria-selected="true"], [aria-current]) .open-lid { display: block; }
+  .folder:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .manager .folder:focus-visible { outline-offset: -4px; }
+  .reader { display: grid; grid-template-columns: minmax(0,1fr); padding: 2px; }
+  .document:not([hidden]) { display: flex; flex-direction: column; }
+  .filename {
+    padding: 0.68rem 1rem;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  }
+  .file {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    padding: clamp(1.4rem, 3.8vw, 2.3rem);
+    gap: 1rem;
+  }
+  .pc { width: 4.2rem; }
+  h2 {
+    margin: 0;
+    font: 600 clamp(1.95rem, 3.4vw, 2.65rem)/1.02 var(--serif);
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  p { margin: 0; font-size: clamp(1.04rem, 1.4vw, 1.18rem); line-height: 1.5; max-width: 46ch; text-wrap: pretty; }
+  .actions { gap: 0.6rem 1.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .primary { font-weight: 600; min-height: 2.8rem; gap: 0.8rem; padding: 0.5em 1em; }
+  .manager .primary:focus-visible { outline-color: var(--text); }
+  .primary svg { width: 1.1rem; }
+  .supplement { padding: 0.5rem 0; font-weight: 500; }
+  .supplement:hover { text-decoration-thickness: 2px; }
+  .status { margin-top: 0.4rem; padding: 0.34rem 0.8rem; font-size: 0.82rem; }
+  @media (max-width: 780px) {
+    .desktop { padding: 1rem 0 1.5rem; }
+    .manager { box-shadow: inset 2px 2px var(--edge), inset -2px -2px var(--shade), 4px 5px #070d1f66; }
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    .folders { padding-block: 0.4rem; }
+    .folder { min-height: 2.75rem; padding-block: 0.2rem; }
+    .folder svg { width: 1.6rem; }
+    .filename { font-size: 0.8rem; padding: 0.48rem 0.75rem; }
+    .file { display: block; padding: 1rem; }
+    .pc { float: left; width: 2.35rem; margin: 0 0.7rem 0.45rem 0; }
+    h2 { font-size: 1.55rem; line-height: 1.2; padding: 0.23rem 0; }
+    p { clear: both; margin-top: 0.45rem; }
+    .actions { margin-top: 0.9rem; font-size: 0.95rem; gap: 0.3rem 1rem; }
+    .status .hint, .location { display: none; }
+    .toolbar { padding-left: 0.5rem; }
+    .back { padding-block: 0.55rem; }
+    .drive { width: 1.35rem; }
+    .titlebar { gap: 0.5rem; padding-left: 0.5rem; }
+    .titlebar h1 { font-size: 1rem; }
+    .status { font-size: 0.8rem; }
+  }
+  @media (max-width: 355px) {
+    .drive { display: none; }
+    .file { padding: 0.8rem; }
+    .primary { padding-inline: 0.7em; gap: 0.55rem; }
+  }
+</style>

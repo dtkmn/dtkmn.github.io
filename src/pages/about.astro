@@ -1,89 +1,60 @@
 ---
+import PrintBar from "@/components/PrintBar.astro";
+import Pencil from "@/components/Pencil.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { siteConfig } from "@/config/site";
-import { getFeaturedArticles, getFlagshipProjects } from "@/lib/content";
-import { formatDate } from "@/lib/format";
-
-const [flagshipProjects, featuredArticles] = await Promise.all([
-  getFlagshipProjects(),
-  getFeaturedArticles(),
-]);
-
-const buildFocus = [
-  "AI-facing tools with real auth, deployment, documentation, and operator review paths.",
-  "Backend benchmark harnesses that expose runtime tradeoffs instead of flattering one stack.",
-  "Service and platform defaults that keep teams from rediscovering the same operational shape.",
-] as const;
+const profiles = siteConfig.socialLinks.filter(link => link.href.startsWith("https://"));
 ---
-
-<BaseLayout
-  title="About"
-  description="Daniel Tse is a principal engineer building proof-backed AI systems, JVM backend benchmarks, and cloud platform defaults."
-  profilePage
->
-  <section id="author" class="page-lead">
-    <p class="eyebrow">About Daniel Tse</p>
-    <h1>Principal engineer, judged by working systems.</h1>
-    <p class="page-lead-summary">
-      I build and write about the layer where architecture claims meet code, load, security
-      boundaries, deployment paths, and team defaults. This site brings together project guides,
-      benchmarks, and technical essays.
-    </p>
-  </section>
-
-  <section class="copy-grid about-credibility-grid">
-    <div>
-      <h2>What I build</h2>
-      <ul class="about-proof-list">
-        {buildFocus.map((item) => <li>{item}</li>)}
-      </ul>
-    </div>
-    <div>
-      <h2>Topics I work on</h2>
-      <ul class="about-proof-list">
-        {siteConfig.topicLanes.map((lane) => <li>{lane}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="copy-grid about-proof-grid" aria-labelledby="about-proof">
-    <div>
-      <p class="eyebrow">Flagship projects</p>
-      <h2 id="about-proof">The work that proves the claim</h2>
-      <div class="about-proof-stack">
-        {flagshipProjects.map((project) => (
-          <article class="about-proof-item">
-            <a href={`/projects/${project.id}/`}>{project.data.title}</a>
-            <p>{project.data.proofPoints[0] ?? project.data.summary}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-    <div>
-      <p class="eyebrow">Articles</p>
-      <h2>The writing that explains the judgment</h2>
-      <div class="about-proof-stack">
-        {featuredArticles.map((article) => (
-          <article class="about-proof-item">
-            <a href={`/posts/${article.id}/`}>{article.data.title}</a>
-            <p>
-              <time datetime={article.data.date.toISOString()}>{formatDate(article.data.date)}</time>
-              {" - "}
-              {article.data.summary}
-            </p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section-block section-block--quiet about-bio">
-    <p class="eyebrow">Bio</p>
-    <p>
-      Daniel Tse is a principal engineer focused on AI systems, JVM backends, and cloud delivery.
-      His useful edge is not framework taste; it is forcing technical claims to survive
-      implementation detail, benchmark constraints, operational guardrails, and reuse by real
-      teams.
-    </p>
-  </section>
+<BaseLayout title="About" description="I’m Daniel Tse, a principal engineer in Sydney. My first computer was a 486. These days I work on AI agents, Astraform and MCP ZAP Server." profilePage>
+  <PrintBar about />
+  <article class="letter" id="author">
+    <header>
+      <h1>It started with a <span>486.<Pencil /></span></h1>
+      <svg viewBox="0 0 62 46" aria-hidden="true" shape-rendering="crispEdges">
+        <g fill="#151931">
+          <path d="M13 1h32v1h2v2h2v24h-2v2h5v9h-4v2H9v-2H6v-9h11v-2h-5V3h1z"/>
+          <path d="M6 38h36v2h2v2h2v3H2v-3h2v-2h2z"/>
+        </g>
+        <path fill="#c29f80" d="M14 3h32v2h1v21h-2v1H14zM8 31h42v7H8z"/>
+        <path fill="#fff2cd" d="M14 3h27v23H14zM8 31h35v6H8zM7 39h34v2h2v2H5v-2h2z"/>
+        <path fill="#ac886a" d="M16 5h23v17H16zM19 28h17v2H19zM8 43h35v1H8z"/>
+        <path fill="#10252b" d="M18 6h19v1h1v13H17V7h1zM32 33h9v2h-9zM36 23h3v2h-3z"/>
+        <path fill="#71f699" d="M20 10h2v1h1v1h1v2h-1v1h-1v1h-2v-2h2v-2h-2zM25 15h5v1h-5zM37 23h2v1h-2z"/>
+        <path stroke="#795a52" stroke-dasharray="2 1" d="M9 40.5h31M7 42.5h10M32 42.5h10M44 8v14"/>
+        <path fill="#ee6545" d="M11 33h3v2h-3z"/>
+        <path fill="var(--spot)" d="M54 4h1v3h-1zM57 10h3v1h-3zM7 13h1v4H7zM5 15h5v1H5zM3 21h1v1H3z"/>
+      </svg>
+    </header>
+    <p>My first computer was a 486. Windows 3.1, I think. The games ran in MS-DOS.</p>
+    <p>Then I saw <em>The Matrix</em> and wanted to be a hacker.</p>
+    <p>What did a hacker actually do? And if you could stop that waterfall of numbers on the screen, what would they say?</p>
+    <p>That’s what got me into programming. I started with C.</p>
+    <p>I’m Daniel Tse, a principal engineer in Sydney, the same city where they filmed <em>The Matrix</em>. On GitHub I’m <a href="https://github.com/dtkmn">dtkmn</a>.</p>
+    <p>These days it’s AI agents that make me want to hit pause. When one tells me “Done”, I want to <a href="/posts/loop-engineering-needs-a-flight-recorder/">replay what it actually did</a>.</p>
+    <p>I’m building <a href="https://astraform.ai/">Astraform</a>, a platform for simulating how changes to an AI agent affect customers. Say a bank’s agent replies twice as fast. Does someone struggling with repayments <a href="/posts/simulate-customer-outcomes-before-shipping-ai-agents/">get help any sooner</a>?</p>
+    <p>I built <a href="/projects/mcp-zap-server/">MCP ZAP Server</a> to connect my coding assistant to ZAP, a web security scanner. If a warning disappears between scans, did I fix the bug or did the scanner change?</p>
+    <p>P.S. My pick for a TV show? <em>Mr. Robot</em>. Try typing <code>hello friend</code> at the <a href="/#command">486 prompt</a>.</p>
+    <nav aria-label="Elsewhere">
+      {profiles.map(({label, href, analyticsEvent}) => (
+        <a href={href} data-goatcounter-click={analyticsEvent} data-goatcounter-title={analyticsEvent && label + " conversion"}>{label}</a>
+      ))}
+    </nav>
+  </article>
 </BaseLayout>
+<style>
+  .letter { max-width: min(100%, 45rem); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: .66em; padding: 1.8em 0 .35em; }
+  h1 { font: 750 clamp(2.2rem, 7.9cqw, 4.35rem)/1 var(--serif); letter-spacing: -.015em; margin: 0; text-wrap: balance; }
+  h1 span { display: inline-block; position: relative; }
+  h1 :global(.pencil) { width: 110%; bottom: -.115em; transform: rotate(-2deg); }
+  header svg { flex: 0 0 28%; width: 28%; }
+  a, code { color: var(--spot); }
+  @media (max-width: 550px) {
+    header { padding-top: 1.15em; }
+    h1 { font-size: 9.2cqw; }
+  }
+  p { text-wrap: pretty; }
+  a[href="/#command"] { white-space: nowrap; }
+  code { font: 500 .91em var(--mono); white-space: nowrap; }
+  nav { display: flex; gap: 1.3em; flex-wrap: wrap; font: 400 1rem/1.5 var(--mono); padding: 1.4rem 0; border-top: 1px solid var(--border); }
+</style>

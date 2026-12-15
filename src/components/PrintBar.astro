@@ -1,0 +1,26 @@
+---
+const { about = false } = Astro.props;
+---
+<div class="toolrow">
+  <a href={about ? "/" : "/articles/"}><span aria-hidden="true">←</span> {about ? "Back to the room" : "All writing"}</a>
+  {about ? <span>README.TXT</span> : (
+    <button type="button" hidden data-print>
+      <svg aria-hidden="true" viewBox="0 0 22 20" fill="currentColor">
+        <path d="M4 0h14v5h2v2h2v9h-4v4H4v-4H0V7h2V5h2V0zm2 2v3h10V2H6zm-4 5v7h2v-3h14v3h2V7H2zm4 6v5h10v-5H6zm10-5h2v2h-2z" fill-rule="evenodd"/>
+      </svg>
+      Print
+    </button>
+  )}
+</div>
+<div class="rule"></div>
+<script>
+  const print = document.querySelector<HTMLButtonElement>("[data-print]");
+  if (print) {
+    print.hidden = false;
+    print.addEventListener("click", () => window.print());
+  }
+</script>
+<style>
+  [hidden] { display: none !important; }
+  .toolrow > span { letter-spacing: .07em; }
+</style>

@@ -1,150 +1,145 @@
 ---
-import ProjectCard from "@/components/ProjectCard.astro";
-import UiIcon from "@/components/UiIcon.astro";
-import { siteConfig } from "@/config/site";
-import { formatDate } from "@/lib/format";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getFeaturedArticles, getFeaturedProjects } from "@/lib/content";
+import Kookaburra from "@/components/Kookaburra.astro";
+import DeskDetails from "@/components/DeskDetails.astro";
+import PixelName from "@/components/PixelName.astro";
+import { getPublishedArticles } from "@/lib/content";
+import "@/styles/room.css";
 
-const [featuredArticles, featuredProjects] = await Promise.all([
-  getFeaturedArticles(),
-  getFeaturedProjects(3),
-]);
-const selectedArticles = featuredArticles.slice(0, 3);
+// The buttons and the native scroll targets use the same points on the artwork.
+const roomViews = [
+  { label: "← Window", at: 0 },
+  { label: "486", at: 0.483 },
+  { label: "Tape deck →", at: 1 }
+];
+const reading = (await getPublishedArticles()).map(article => "/posts/" + article.id + "/");
+const bytes = Array.from("whoami", char => ({
+  char, bits: char.charCodeAt(0).toString(2).padStart(8, "0")
+}));
+const program = [
+  '#include <stdio.h>',
+  'int main(void) {',
+  '  puts("Hello, world!");',
+  '  puts("My name is Daniel Tse.");',
+  '  puts("It all started with a 486.");',
+  '  return 0;',
+  '}'
+];
 ---
-
-<BaseLayout>
-  <section class="hero hero--home home-hero">
-    <div class="hero-copy">
-      <p class="eyebrow">{siteConfig.author.name} / {siteConfig.author.role}</p>
-      <h1>Architecture<br />needs receipts.</h1>
-      <p class="hero-summary">
-        I build AI tools, backend platforms, and cloud systems, and share the code,
-        benchmarks, and tradeoffs.
-      </p>
-      <div class="hero-actions">
-        <a class="button button--primary" href="/projects/">
-          <UiIcon name="rocket" class="button-icon" />
-          <span>View projects</span>
-        </a>
-        <a class="button button--ghost" href="/about/">
-          <span>About me</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  {featuredProjects.length > 0 && (
-    <section class="section-block home-section">
-      <div class="section-heading section-heading--inline">
-        <h2>Selected projects.</h2>
-        <a class="section-link" href="/projects/">
-          <span>View all projects</span>
-          <UiIcon name="arrow-right" class="section-link-icon" />
-        </a>
-      </div>
-      <div class="project-grid home-project-grid">
-        {featuredProjects.map((project) => <ProjectCard project={project} variant="feature" />)}
-      </div>
-    </section>
-  )}
-
-  <section class="section-block home-section" aria-labelledby="currently-building">
-    <div class="section-heading section-heading--inline">
-      <div>
-        <p class="eyebrow">Currently building</p>
-        <h2 id="currently-building">Astraform</h2>
-      </div>
-      <a class="section-link" href="https://astraform.ai/">
-        <span>Explore Astraform</span>
-        <UiIcon name="arrow-right" class="section-link-icon" />
-      </a>
-    </div>
-    <p class="section-summary">
-      I’m building Astraform to help teams test how customer-facing AI decisions
-      affect customer outcomes before launch. Still in development.
-    </p>
-  </section>
-
-  {selectedArticles.length > 0 && (
-    <section class="section-block home-section">
-      <div class="section-heading section-heading--inline">
-        <h2>Selected writing.</h2>
-        <a class="section-link" href="/articles/">
-          <span>View all articles</span>
-          <UiIcon name="arrow-right" class="section-link-icon" />
-        </a>
-      </div>
-      <div class="home-writing-list">
-        {selectedArticles.map((entry) => (
-          <article class="home-writing-item">
-            <h3><a href={`/posts/${entry.id}/`}>{entry.data.title}</a></h3>
-            <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
-            <p>{entry.data.summary}</p>
-          </article>
+<BaseLayout title="The 486 room" description="I write code in Sydney. Come into my 486 room, open my notebook, and see what I’ve been working on.">
+  <div class="room">
+    <div class="panorama" tabindex="-1">
+      <div class="scene" id="room-scene">
+        <img class="wall night" src="/room/night.webp" alt="A 486, a notebook and a cassette deck on a desk overlooking Sydney Harbour." fetchpriority="high" draggable="false" />
+        <img class="wall day" src="/room/day.webp" alt="" draggable="false" />
+        <span class="wall-top" aria-hidden="true"></span>
+        <Kookaburra />
+        <DeskDetails />
+        <div class="rain" aria-hidden="true">
+          <b class="signal">{bytes[0].bits}<i>1</i></b>
+          {Array.from({length: 21}, (_,i) => (
+            <span style={"left:" + (2 + (i * 37) % 96) + "%;animation-delay:-" + (i*1.73).toFixed(2) + "s;animation-duration:" + (4+i%7) + "s;"}>{bytes[i%6].bits}</span>
+          ))}
+        </div>
+        <div class="crt" aria-label="Daniel’s 486" role="region">
+          <div data-panel="home">
+            <button class="cmd" data-go="rain">dtkmn@home:~$ whoami</button>
+            <div class="identity">
+              <PixelName />
+              <p>I write code in Sydney.</p>
+            </div>
+            <a class="open-book" href="/notebook/">
+              <svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 4 12 2H4L1 4v14l3-1.5h8l3 1.5 3-1.5h8l3 1.5V4l-3-2h-8L15 4v14" />
+              </svg>
+              Open my notebook
+              <svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M0 8H18M11 1l7 7-7 7" />
+              </svg>
+            </a>
+            <form class="terminal" autocomplete="off">
+              <label for="command">$</label>
+              <input id="command" type="text" maxlength="22" aria-label="Terminal command. Type help for commands." spellcheck="false" autocorrect="off" autocapitalize="none" placeholder="Type help" enterkeyhint="go" />
+            </form>
+          </div>
+          <section data-panel="rain" hidden aria-label="Decoding the rain">
+            <div class="crt-bar">RAIN.DAT <button data-go="home" aria-label="Close decoder">[×]</button></div>
+            <div class="bytes">
+              {bytes.map(({bits,char},i) => <div style={"--i:"+i}>{bits} <span>→ {char}</span></div>)}
+            </div>
+            <button class="launch" data-go="code">Open WHOAMI.C →</button>
+          </section>
+          <section data-panel="code" hidden aria-label="WHOAMI.C">
+            <div class="crt-bar">WHOAMI.C <button data-go="home" aria-label="Close program">[×]</button></div>
+            <pre>{program.join("\n")}</pre>
+            <button class="launch" data-go="output">▶ Run</button>
+          </section>
+          <section data-panel="output" hidden aria-label="Program output">
+            <div class="crt-bar">C:\&gt;WHOAMI.EXE <button data-go="home" aria-label="Close output">[×]</button></div>
+            <div class="lines">
+              <p>Hello, world!</p>
+              <p>My name is Daniel Tse.</p>
+              <p>It all started with a 486.</p>
+            </div>
+            <a class="launch" href="/about/">Read my story →</a>
+          </section>
+          <section data-panel="friend" hidden aria-label="Hello, friend">
+            <div class="crt-bar">$ hello friend <button data-go="home" aria-label="Close greeting">[×]</button></div>
+            <div class="lines">
+              <p>Hello, friend.</p>
+              <p>You found my 486. :D</p>
+              <p>I’m dtkmn on GitHub.</p>
+            </div>
+            <a class="launch" href="https://github.com/dtkmn">Find me on GitHub ↗</a>
+          </section>
+          <section data-panel="boot" hidden aria-label="Starting the 486">
+            <div class="crt-bar">486 BIOS</div>
+            <div class="lines">
+              <p>Memory check ... OK</p>
+              <p>Starting MS-DOS...</p>
+              <p>C:\&gt;_</p>
+            </div>
+            <button class="launch" data-go="home">Skip →</button>
+          </section>
+          <section data-panel="help" hidden aria-label="Command list">
+            <div class="crt-bar"><span id="help-title">C:\&gt;HELP</span> <button data-go="home" aria-label="Close commands">[×]</button></div>
+            <div class="commands">
+              <button data-go="rain">whoami<span>Decode the rain</span></button>
+              <a href="/notebook/">write<span>My notebook</span></a>
+              <a href="/projects/">dir<span>Project folders</span></a>
+              <button data-music>play<span>Harbour Static</span></button>
+              <button data-lamp>lamp<span>Day / night</span></button>
+            </div>
+            <button data-go="home" class="launch">← Back to the prompt</button>
+          </section>
+        </div>
+        <button class="object window" data-go="rain" aria-label="Digital rain · decode"><span class="hint" aria-hidden="true">Digital rain</span></button>
+        <a class="object kooka" href="/about/" aria-label="About me · Daniel Tse"><span class="hint" aria-hidden="true">About me</span></a>
+        <button class="object lamp" data-lamp aria-label="Day / night · switch lighting"><span class="hint" aria-hidden="true">Day / night</span></button>
+        <a class="object map" href="/about/" aria-label="My story"><span class="hint" aria-hidden="true">My story</span></a>
+        <a class="object shelf" href="/articles/" aria-label="All writing"><span class="hint" aria-hidden="true">All writing</span></a>
+        <a class="object c-book" href="/topics/" aria-label="Browse topics"><span class="hint" aria-hidden="true">Topics</span></a>
+        <a class="object coffee" href={reading[0]} data-reading={JSON.stringify(reading)} aria-label="Random read · open an article"><span class="hint" aria-hidden="true">Random read</span></a>
+        <a class="object desk-book" href="/notebook/" aria-label="Open the notebook"><span class="hint" aria-hidden="true">Notebook</span></a>
+        <a class="object drive" href="/projects/" aria-label="Projects · open File Manager"><span class="hint" aria-hidden="true">Projects</span></a>
+        <button class="object power" data-go="boot" aria-label="Reboot the 486"><span class="hint" aria-hidden="true">Reboot</span></button>
+        <button class="object keyboard" data-go="help" aria-label="Show commands"><span class="hint" aria-hidden="true">Commands</span></button>
+        <button class="object floppy" data-go="code" aria-label="1999 floppy disk"><span class="hint" aria-hidden="true">1999</span></button>
+        <button class="object tape" data-music aria-label="Play tape · Harbour Static"><span class="hint" aria-hidden="true">Play tape</span></button>
+        {roomViews.map(({at}) => (
+          <span class="snap-point" style={{"--at": at}} aria-hidden="true"></span>
         ))}
+        <div class="tape-label" hidden><i></i> Harbour Static</div>
       </div>
-    </section>
-  )}
+    </div>
+    <nav aria-label="Explore the room" class="views">
+      {roomViews.map(({label, at}, index) => (
+        <button data-look={at} aria-current={index === 1 ? "true" : undefined}>{label}</button>
+      ))}
+    </nav>
+    <div role="status" class="room-status"></div>
+  </div>
 </BaseLayout>
-
-<style>
-  .home-hero {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: auto;
-  }
-
-  .home-project-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-writing-list {
-    display: grid;
-  }
-
-  .home-writing-item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 0.6rem 1.5rem;
-    padding: 1.4rem 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .home-writing-item h3 {
-    margin: 0;
-    color: var(--ink-strong);
-    font-family: "Newsreader Variable", serif;
-    font-size: 1.95rem;
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-
-  .home-writing-item a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.16em;
-  }
-
-  .home-writing-item time {
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  .home-writing-item p {
-    grid-column: 1 / -1;
-    max-width: 65ch;
-    margin: 0;
-    color: var(--ink);
-    line-height: 1.72;
-  }
-
-  @media (max-width: 960px) {
-    .home-project-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .home-writing-item {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>
+<script>
+  import "@/lib/room";
+</script>

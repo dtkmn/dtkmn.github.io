@@ -1,107 +1,155 @@
 ---
-import { siteConfig } from "@/config/site";
 import UiIcon from "@/components/UiIcon.astro";
-
 const pathname = Astro.url.pathname;
-const navLinks = [
-  { href: "/topics/", label: "Topics", icon: "layers" },
-  { href: "/articles/", label: "Articles", icon: "articles" },
-  { href: "/notes/", label: "Notes", icon: "notes" },
-  { href: "/about/", label: "About", icon: "about" },
-] as const;
-
-const externalIconByLabel = {
-  GitHub: "github",
-  LinkedIn: "linkedin",
-  RSS: "rss",
-} as const;
-
-const externalLinks = siteConfig.socialLinks
-  .filter((link) => ["GitHub", "LinkedIn", "RSS"].includes(link.label))
-  .map((link) => ({
-    ...link,
-    icon: externalIconByLabel[link.label as keyof typeof externalIconByLabel],
-  }));
-
-function isActive(href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
-}
+const links = [
+  { href: "/articles/", label: "Writing", paths: ["/notebook/", "/posts/", "/notes/", "/tag/", "/topics/"] },
+  { href: "/projects/", label: "Projects", paths: ["/projects/"] },
+  { href: "/about/", label: "About", paths: [] },
+];
 ---
-
-<header class="site-header">
-  <div class="site-header-main">
-    <a class="site-mark" href="/">
-      <span class="site-mark-kicker">danieltse.org</span>
-      <span class="site-mark-name">{siteConfig.siteTitle}</span>
-    </a>
-    <p class="site-header-note">Evidence-backed writing on AI tooling, backend systems, and cloud delivery.</p>
-  </div>
-
-  <nav class="site-nav site-nav--desktop" aria-label="Primary">
-    {navLinks.map((link) => (
-      <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
-        <UiIcon name={link.icon} class="site-nav-icon" />
-        <span>{link.label}</span>
+<header class="mast">
+  <a class="home" href="/" aria-label="dtkmn — Daniel Tse, home">
+    <span class="bird" aria-hidden="true"></span>
+    <span class="handle">dtkmn</span>
+  </a>
+  <nav aria-label="Main">
+    {links.map(({href, label, paths}) => (
+      <a href={href} aria-current={pathname === href ? "page" : paths.some(path => pathname.startsWith(path)) ? "location" : undefined}>
+        {label}
       </a>
     ))}
   </nav>
-
-  <div class="site-actions">
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-      <UiIcon name="sun" class="theme-toggle-icon theme-toggle-icon--sun" />
-      <UiIcon name="moon" class="theme-toggle-icon theme-toggle-icon--moon" />
-      <span class="theme-toggle-text">Theme</span>
+  {pathname === "/" && (
+    <button type="button" hidden class="explore" aria-pressed="false" aria-keyshortcuts="?" aria-controls="room-scene" title="Show hints (?)">
+      <span class="key" aria-hidden="true">?</span>Explore
     </button>
-    <a class="site-action-cta" href="/projects/">
-      <UiIcon name="rocket" class="site-link-icon" />
-      <span>Inspect work</span>
-    </a>
-  </div>
-
-  <details class="site-menu">
-    <summary class="site-menu-toggle" aria-label="Menu">
-      <UiIcon name="menu" class="site-menu-toggle-icon" />
-      <span>Menu</span>
-    </summary>
-
-    <div class="site-menu-panel">
-      <button class="theme-toggle theme-toggle--menu" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-        <UiIcon name="sun" class="theme-toggle-icon theme-toggle-icon--sun" />
-        <UiIcon name="moon" class="theme-toggle-icon theme-toggle-icon--moon" />
-        <span class="theme-toggle-text">Theme</span>
-      </button>
-
-      <a class="site-action-cta site-action-cta--menu" href="/projects/">
-        <UiIcon name="rocket" class="site-link-icon" />
-        <span>Inspect work</span>
-      </a>
-
-      <nav class="site-nav site-nav--menu" aria-label="Mobile primary">
-        {navLinks.map((link) => (
-          <a href={link.href} aria-current={isActive(link.href) ? "page" : undefined}>
-            <UiIcon name={link.icon} class="site-nav-icon" />
-            <span>{link.label}</span>
-          </a>
-        ))}
-      </nav>
-
-      <div class="site-links site-links--menu" aria-label="Mobile external">
-        <span class="site-links-label">Elsewhere</span>
-        <div class="site-links-grid">
-          {externalLinks.map((link) => (
-            <a
-              href={link.href}
-              rel="noreferrer noopener"
-              target="_blank"
-              data-goatcounter-click={link.analyticsEvent}
-              data-goatcounter-title={`${link.label} conversion`}
-            >
-              <UiIcon name={link.icon} class="site-link-icon" />
-              <span>{link.label}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  </details>
+  )}
+  <span class="local" hidden>Sydney, <time></time></span>
+  <button type="button" hidden data-theme-toggle aria-label="Switch theme">
+    <UiIcon name="sun" class="theme-toggle-icon theme-toggle-icon--sun" />
+    <UiIcon name="moon" class="theme-toggle-icon theme-toggle-icon--moon" />
+  </button>
 </header>
+
+<script>
+  const local = document.querySelector<HTMLElement>(".mast .local");
+  const clock = local?.querySelector("time");
+  if (local && clock) {
+    const format = new Intl.DateTimeFormat("en-AU", {
+      timeZone: "Australia/Sydney", hour: "numeric", minute: "2-digit", hour12: true
+    });
+    const update = () => {
+      const now = new Date();
+      clock.textContent = format.format(now).toLowerCase();
+      clock.dateTime = now.toISOString();
+      local.hidden = false;
+    };
+    update();
+    setInterval(update, 10000);
+    document.addEventListener("visibilitychange", update);
+  }
+</script>
+
+<style>
+  :global(:root) { --mast-height: clamp(3.2rem, 3.76vw, 4.5rem); }
+  .mast, nav, .home, button:not([hidden]) { display: flex; align-items: center; }
+  .mast {
+    --tone: #102129;
+    gap: 2.98vw;
+    height: var(--mast-height);
+    padding: 0 2.1vw;
+    background: #fff8e9;
+    color: #080f22;
+    border-bottom: 2px solid var(--tone);
+    position: relative;
+    z-index: 2;
+    font: 500 clamp(1rem,1.45vw,1.85rem)/1 var(--mono);
+    letter-spacing: -0.04em;
+  }
+  :global([data-theme="dark"]) .mast {
+    background: #030c0d;
+    color: #fff4d9;
+    --tone: #78ea91;
+  }
+  .home { gap: .65em; font-size: 1.08em; letter-spacing: 0; }
+  .bird {
+    display: block;
+    width: clamp(3.2rem, 4.35vw, 6.3rem);
+    aspect-ratio: 2.4;
+    background: url("/images/bird.webp") center / contain no-repeat;
+    filter: contrast(1.4);
+    mix-blend-mode: multiply;
+  }
+  :global([data-theme="dark"]) .bird {
+    filter: invert(1) sepia(1) saturate(3.5) hue-rotate(65deg) brightness(.98);
+    mix-blend-mode: screen;
+  }
+  nav { gap: clamp(1.1rem, 3.05vw, 4.3rem); margin-right: auto; }
+  nav a { padding: .86em 0; }
+  nav a[aria-current], nav a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .21em; }
+  button {
+    justify-content: center; width: 44px; height: 44px; padding: 0;
+    margin-left: -2.1vw; margin-right: -0.42em;
+    font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+  }
+  button :global(svg) { width: 1.5em; height: 1.5em; }
+  .home:hover, button:hover, nav a:hover { color: var(--tone); }
+  .local { white-space: nowrap; }
+  .explore {
+    --key: #116056;
+    --tint: #d3eee1;
+    gap: .52em;
+    width: auto;
+    margin: 0;
+    color: var(--key);
+    font-size: .94em;
+    letter-spacing: inherit;
+  }
+  :global([data-theme="dark"]) .explore { --key: #8af99f; --tint: #092a21; }
+  .explore .key {
+    display: inline-grid;
+    place-items: center;
+    width: 1.38em;
+    height: 1.32em;
+    line-height: 1;
+    border: 1.5px solid var(--key);
+    border-radius: 2px;
+    box-shadow: 0 .1em var(--key);
+    background: var(--tint);
+    color: var(--key);
+  }
+  .explore:is([aria-pressed="true"],:hover,:focus-visible) .key { background: var(--key); color: var(--tint); }
+  .explore[aria-pressed="true"] .key { translate: 0 .08em; box-shadow: none; }
+  .explore[aria-pressed="true"] { color: var(--key); }
+  @media(max-width: 830px) {
+    .mast:has(.explore) .local { display: none; }
+    .mast:has(.explore) { gap: 2.1vw; }
+    .mast:has(.explore) [data-theme-toggle] { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bird { transition: translate 160ms; }
+    .home:hover .bird { translate: 4px -2px; }
+  }
+  @media(max-width: 720px) {
+    .local { display: none; }
+    .mast { gap: .6rem; font-size: clamp(.83rem,3.8vw,1rem); padding: 0 3.2vw; }
+    .home { margin-right: auto; gap: .28em; }
+    .bird { width: 2.55rem; }
+    nav { gap: 3.45vw; margin: 0; }
+    button { margin-left: -.25rem; }
+    button :global(svg) { width: 1.32rem; height: 1.32rem; }
+  }
+  @media(max-width: 500px) {
+    .mast:has(.explore) { gap: 1.9vw; padding: 0 2.25vw; font-size: clamp(12px,3.64vw,16px); }
+    .mast:has(.explore) .handle { display: none; }
+    .mast:has(.explore) nav { gap: 2.85vw; margin-right: auto; }
+    .mast:has(.explore) .bird { width: 9vw; }
+    .mast:has(.explore) [data-theme-toggle] { margin: 0 -.6em 0 -.12em; }
+    .explore { gap: .3em; font-size: 1em; }
+    .explore .key { width: 1.35em; height: 1.36em; }
+  }
+  @media(max-width: 370px) {
+    .handle { display: none; }
+    nav { gap: 4vw; }
+  }
+</style>

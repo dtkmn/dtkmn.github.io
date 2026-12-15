@@ -1,8 +1,8 @@
 ---
-import ArticleMeta from "@/components/ArticleMeta.astro";
-import TagList from "@/components/TagList.astro";
+import PrintBar from "@/components/PrintBar.astro";
+import Pencil from "@/components/Pencil.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { absoluteUrl, canonicalUrl as normalizeCanonicalUrl } from "@/lib/format";
+import { absoluteUrl, canonicalUrl as normalizeCanonicalUrl, formatDate, slugifyTag } from "@/lib/format";
 
 interface Props {
   title: string;
@@ -38,10 +38,12 @@ const isExternalCanonical = !pageCanonical.startsWith(absoluteUrl("/"));
 const socialImage = heroImage ? (heroImage.startsWith("http") ? heroImage : absoluteUrl(heroImage)) : undefined;
 const authorId = absoluteUrl("/about/#author");
 const tocItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
-const sectionCount = headings.filter((heading) => heading.depth === 2).length;
-const readingMode = kind === "article" ? "Deep dive" : "Tactical note";
-const postKicker = kind === "note" ? "Note" : isExternalCanonical ? "Archived essay" : "Site-canonical essay";
-const externalCanonicalLabel = pageCanonical.includes("medium.com") ? "Medium" : "the original publication";
+const showContents = kind === "article" && tocItems.length >= 3;
+
+const illustrated = heroImage === "/images/posts/php2shell/cover.png";
+const quickLinks = tocItems.filter(({slug}) =>
+  ["what-zap-checks", "before-you-start", "what-actually-happened"].includes(slug)
+);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -84,78 +86,141 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
 
-  <article class="post-shell">
-    <div class="post-intro">
-      <p class="post-kicker">{postKicker}</p>
-      <h1>{title}</h1>
-      <p class="post-summary">{summary}</p>
-      <ArticleMeta
-        date={date}
-        mediumUrl={mediumUrl}
-        canonicalUrl={canonicalUrl}
-        showCanonicalStatus={kind === "article"}
-      />
-      {kind === "article" && isExternalCanonical && (
-        <p class="post-canonical-note">
-          <strong>Historical article:</strong> {archiveNote ?? "Originally published on the date shown; examples may require updates for current software."}
-          {" "}The canonical publication remains on
-          <a href={pageCanonical} rel="noreferrer noopener" target="_blank"> {externalCanonicalLabel}</a>.
+  {kind === "article" && <PrintBar />}
+  <article class:list={["entry", { illustrated }]}>
+    <header>
+      <h1>{illustrated && title.endsWith("MCP ZAP")
+        ? <>{title.slice(0, -7)}<span>MCP ZAP<Pencil /></span></>
+        : title}</h1>
+      <p class="byline">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span aria-hidden="true">·</span><span>{readingTime} min read</span>
+      </p>
+      {kind === "article" && <p class="intro">{summary}</p>}
+      {isExternalCanonical && (
+        <p class="archive">
+          {archiveNote} <a href={pageCanonical}>Read the original{pageCanonical === mediumUrl && " on Medium"}</a>
         </p>
       )}
-      {kind === "article" && !isExternalCanonical && mediumUrl && (
-        <p class="post-canonical-note">
-          <strong>Site canonical:</strong> danieltse.org is the version of record now. Medium is
-          kept only as a syndication mirror.
-        </p>
-      )}
-      {tags.length > 0 && <TagList tags={tags} />}
-    </div>
-    <div class="post-body">
-      <aside class="post-sidebar">
-        <div class="reading-panel">
-          <p class="eyebrow">Reading guide</p>
-          <ul class="reading-panel-list">
-            <li>
-              <span>Estimated read</span>
-              <strong>{readingTime} min</strong>
-            </li>
-            <li>
-              <span>Structure</span>
-              <strong>{sectionCount > 0 ? `${sectionCount} sections` : "Short brief"}</strong>
-            </li>
-            <li>
-              <span>Mode</span>
-              <strong>{readingMode}</strong>
-            </li>
-            {tags.length > 0 && (
-              <li>
-                <span>Topics</span>
-                <strong>{tags.slice(0, 3).join(" / ")}</strong>
-              </li>
+      {showContents && (
+        <div class="contents">
+          <div>
+            <details>
+              <summary>On this page</summary>
+              <nav aria-label="Table of contents">
+                <ul>
+                  {tocItems.map((heading) => (
+                    <li class:list={{ nested: heading.depth === 3 }}>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </details>
+            {illustrated && (
+              <nav class="quick" aria-label="Selected sections">
+                {quickLinks.map(({slug, text}) => <a href={"#" + slug}>{text}</a>)}
+              </nav>
             )}
-          </ul>
+          </div>
+          {illustrated && <img src="/zine/detective.webp" alt="" width="1040" height="425" />}
         </div>
+      )}
+      {kind === "article" && <div class="rule"></div>}
+    </header>
 
-        {tocItems.length > 0 && (
-          <nav class="reading-panel" aria-label="Table of contents">
-            <p class="eyebrow">On this page</p>
-            <div class="post-toc">
-              {tocItems.map((heading) => (
-                <a
-                  class:list={["post-toc-link", heading.depth === 3 && "post-toc-link--nested"]}
-                  href={`#${heading.slug}`}
-                >
-                  {heading.text}
-                </a>
-              ))}
-            </div>
-          </nav>
-        )}
-      </aside>
+    <div class="prose"><slot /></div>
 
-      <div class="prose">
-        <slot />
-      </div>
-    </div>
+    <footer>
+      {tags.length > 0 && (
+        <ul aria-label="Topics">
+          {tags.map((tag) => <li><a href={`/tag/${slugifyTag(tag)}/`}>{tag}</a></li>)}
+        </ul>
+      )}
+      {illustrated && <a href={heroImage}>Original cover</a>}
+      {mediumUrl && mediumUrl !== pageCanonical && <a href={mediumUrl}>Also on Medium</a>}
+      {kind === "note" ? <a href="/notes/">All notes</a> : <a href="/articles/">All writing</a>}
+    </footer>
   </article>
 </BaseLayout>
+
+<style>
+  .entry { min-width: 0; overflow-wrap: anywhere; }
+  h1 {
+    margin: .4em 0 .43em;
+    font: 760 clamp(2.2rem, 8.05cqw, 4.7rem)/1.025 var(--serif);
+    letter-spacing: -.015em;
+    text-wrap: balance;
+  }
+  h1 span { display: inline-block; position: relative; white-space: nowrap; }
+  h1 :global(.pencil) { left: -1%; bottom: -.14em; width: 101%; transform: rotate(-1.2deg); }
+  .byline, footer, footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem 1.25rem;
+    font: 500 clamp(.85rem, 2.12cqw, 1.05rem)/1.6 var(--mono);
+  }
+  .byline { gap: .7em; text-transform: uppercase; margin: 0; }
+  .intro { font-size: clamp(1.12rem, 2.95cqw, 1.39rem); line-height: 1.43; text-wrap: pretty; margin: .65em 0 1em; }
+  .archive { color: var(--quiet); line-height: 1.55; }
+  a { text-decoration: underline; text-underline-offset: .2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .contents {
+    padding-bottom: 1rem;
+    font: 500 clamp(.94rem, 2.15cqw, 1.08rem)/1.5 var(--mono);
+  }
+  .illustrated .contents { display: grid; grid-template-columns: 40% 60%; align-items: center; }
+  .contents img { width: 96%; height: auto; align-self: end; justify-self: end; }
+  .contents:has(details[open]) { grid-template-columns: 1fr; }
+  .contents:has(details[open]) img, details[open] + .quick { display: none; }
+  summary { padding: .42em 0; color: var(--spot); cursor: pointer; font-size: 1.1em; font-weight: 600; }
+  summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+  nav a { display: inline-block; padding: .32em 0; }
+  .quick { padding-left: 1.24em; display: flex; flex-direction: column; align-items: start; }
+  .quick a { text-decoration: none; color: #9b371a; }
+  :global([data-theme="dark"]) .quick a { color: #ffb477; }
+  .quick a:hover { text-decoration: underline; }
+  .nested { padding-inline-start: 1.25rem; }
+  footer { border-top: 1px solid var(--border); padding-top: 1.3rem; }
+  footer ul { width: 100%; margin-bottom: .75rem; color: var(--spot); }
+  .prose { width: min(100%, 46rem); margin: 2rem auto 3rem; }
+  .prose > :global(p), .prose :global(li) {
+    font-size: clamp(1.08rem, 2.55cqw, 1.225rem);
+    line-height: 1.68;
+    text-wrap: pretty;
+  }
+  .prose > :global(h2) {
+    margin-bottom: 1rem;
+    font: 700 clamp(1.85rem, 4.9cqw, 2.55rem)/1.1 var(--serif);
+    letter-spacing: -.022em;
+  }
+  .prose :global(h3) { line-height: 1.18; }
+  .prose :global(img) { height: auto; margin-inline: auto; border: 0; border-radius: 0; box-shadow: none; }
+  /* The illustrated opener replaces the repeated cover title. The full cover is linked below. */
+  .illustrated .prose > :global(p:first-child:has(img[src$="/php2shell/cover.png"])) { display: none; }
+  .prose :global(pre) {
+    border-radius: .2rem;
+    background-color: #102020 !important;
+    border-left: 3px solid #47bd8f;
+    font-size: .95rem;
+    line-height: 1.6;
+  }
+  .prose :global(:not(pre) > code) { background: color-mix(in srgb, var(--spot) 10%, transparent); }
+  .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; }
+  .prose :global(:is(th, td)) { padding: .65rem .8rem; border-bottom: 1px solid var(--border); text-align: start; white-space: nowrap; }
+  @media(max-width: 730px) {
+    .illustrated .contents { grid-template-columns: 1fr; padding-bottom: .6rem; }
+    .contents img { width: min(95%, 22rem); justify-self: end; margin-top: .6rem; }
+    h1 { font-size: clamp(1.71rem, 9.75cqw, 3.65rem); margin-block: .78em .65em; line-height: 1.04; }
+    .prose { margin: 1.5rem auto 2.1rem; }
+  }
+  @media print {
+    .contents, footer { display: none !important; }
+    h1 { font-size: 30pt; }
+    .prose :global(pre), .prose :global(pre *) { white-space: pre-wrap; color: #000 !important; background: white !important; }
+    .prose :global(:is(table, pre)) { overflow: visible; }
+    .prose :global(:is(th,td)) { white-space: normal; }
+    .prose :global(:is(h2,h3)) { break-after: avoid; }
+  }
+</style>

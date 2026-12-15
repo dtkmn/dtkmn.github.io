@@ -1,46 +1,111 @@
 ---
-import ArticleCard from "@/components/ArticleCard.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPublishedArticles } from "@/lib/content";
+import Pencil from "@/components/Pencil.astro";
+import { getPublishedArticles, getPublishedNotes } from "@/lib/content";
 
-const articles = await getPublishedArticles();
-const canonicalArticles = articles.filter((entry) => !entry.data.canonicalUrl);
-const archivedArticles = articles.filter((entry) => entry.data.canonicalUrl);
+const [articles, notes] = await Promise.all([getPublishedArticles(), getPublishedNotes()]);
+const writing = [...notes, ...articles].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const years = [...new Set(writing.map(({data}) => data.date.getUTCFullYear()))];
+const date = new Intl.DateTimeFormat("en-GB", { month: "short", day: "2-digit", timeZone: "UTC" });
 ---
-
-<BaseLayout title="Articles" description="Site-canonical essays and archived technical writing by Daniel Tse.">
-  <section class="page-lead">
-    <p class="eyebrow">Articles</p>
-    <h1>Technical articles and essays.</h1>
-    <p class="page-lead-summary">
-      Essays on AI tooling, local models, backend performance, and platform engineering,
-      alongside earlier tutorials originally published on Medium.
-    </p>
-  </section>
-
-  <section class="section-block">
-    <div class="section-heading">
-      <p class="eyebrow">Essays</p>
-      <h2>Published on danieltse.org.</h2>
-    </div>
-    <div class="stack-grid">
-      {canonicalArticles.map((entry) => <ArticleCard entry={entry} />)}
-    </div>
-  </section>
-
-  {archivedArticles.length > 0 && (
-    <section class="section-block section-block--quiet">
-      <div class="section-heading">
-        <p class="eyebrow">Archive</p>
-        <h2>Earlier tutorials.</h2>
-        <p class="section-summary">
-          These articles retain their original publication dates and Medium links.
-          Examples may require updates for current software; each article includes historical context.
-        </p>
-      </div>
-      <div class="stack-grid">
-        {archivedArticles.map((entry) => <ArticleCard entry={entry} />)}
-      </div>
+<BaseLayout title="Writing" description="Daniel Tse’s writing, from the newest piece to the oldest.">
+  <header class="cover">
+    <h1>Writing<Pencil /></h1>
+    <img src="/zine/printer.webp" width="992" height="510" alt="A kookaburra perched on a dot-matrix printer." />
+    <nav aria-label="Browse writing">
+      <a href="/notebook/">My notebook <span aria-hidden="true">↗</span></a>
+      {notes.length > 0 && <a href="/notes/">Short notes <span aria-hidden="true">↗</span></a>}
+      <a href="/topics/">By topic <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <div class="rule"></div>
+  {years.map(year => (
+    <section aria-labelledby={"year-" + year}>
+      <h2 id={"year-" + year}>{year}</h2>
+      <ul role="list">
+        {writing.filter(({data}) => data.date.getUTCFullYear() === year).map(({collection,id,data}) => (
+          <li>
+            <a href={`/${collection === "notes" ? "notes" : "posts"}/${id}/`}>
+              <time datetime={data.date.toISOString().slice(0,10)}>{date.format(data.date)}</time>
+              <span>{data.title}</span>
+              <i aria-hidden="true"></i>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 19 19 5M7 5h12v12" fill="none" stroke="currentColor" stroke-width="2.2" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
-  )}
+  ))}
 </BaseLayout>
+<style>
+  .cover {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    grid-template-rows: 1fr auto;
+    padding: 3.7cqw 0 3.2cqw;
+    align-items: center;
+  }
+  .cover img { grid-area: 1 / 2 / 3 / 3; height: auto; width: 100%; }
+  h1, h2 { margin: 0; font-family: var(--serif); font-weight: 740; letter-spacing: -.02em; }
+  h1 { position: relative; font-size: 13.2cqw; line-height: 1; width: fit-content; margin-top: .16em; }
+  h1 :global(.pencil) { left: 1%; bottom: -.095em; width: 76%; transform: rotate(-2deg); }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: .1rem 2.5cqw;
+    flex-wrap: wrap;
+    padding-bottom: .85cqw;
+    font: 500 clamp(.86rem,2.21cqw,1.14rem)/1.4 var(--mono);
+    letter-spacing: -.04em;
+  }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; gap: .43em; text-decoration: underline; text-underline-offset: .24em; }
+  nav span { font-family: system-ui,sans-serif; }
+  nav a:hover { color: var(--spot); }
+  section { padding-top: clamp(1.8rem,5.1cqw,3.4rem); }
+  h2 { display: flex; align-items: center; gap: .48em; font-size: clamp(2.3rem,6.2cqw,3.6rem); font-weight: 790; line-height: 1; }
+  h2::after { content:""; flex: 1; height: 1.5px; background: var(--rule); transform: translateY(-.09em); }
+  ul { margin: .55rem 0 0; padding: 0; list-style: none; }
+  li a {
+    display: flex;
+    align-items: baseline;
+    gap: .55em;
+    font: 600 clamp(1.27rem,3.05cqw,1.68rem)/1.18 var(--serif);
+    letter-spacing: -.012em;
+    min-height: 48px;
+    padding-block: .5em .39em;
+  }
+  li span { padding-top: .1em; text-wrap: pretty; }
+  time {
+    font: 500 clamp(.91rem,2.25cqw,1.115rem)/1 var(--mono);
+    color: var(--spot);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    flex: 0 0 8.65ch;
+    white-space: nowrap;
+    transform: translateY(-.08em);
+  }
+  i { flex: 1 0 1.15em; height: 3px; background: radial-gradient(circle, currentColor 1.25px, transparent 1.55px) 0 50% / 9px 3px repeat-x; }
+  li svg { flex: 0 0 .86em; width: .86em; transform: translateY(.07em); }
+  li a:is(:hover,:focus-visible) { color: var(--spot); }
+  li a:is(:hover,:focus-visible) span { text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 1px; }
+  @media (max-width: 730px) {
+    .cover { padding: 1.45rem 0 .7rem; gap: .5rem 0; }
+    .cover img { grid-row: 1; }
+    h1 { margin-top: .08em; }
+    nav { grid-column: 1/-1; gap: 0 1.5rem; padding: 0; font-size: clamp(.85rem,3.75vw,1rem); }
+    time { font-size: .84rem; flex-basis: 7.1ch; }
+    li a { padding: .68em 0 .54em; gap: .3em .6em; }
+    i { display: none; }
+    li svg { margin-left: auto; }
+  }
+  @media (max-width: 495px) {
+    li a { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+    time { grid-column: 1/-1; }
+    li svg { grid-area: 2/2; }
+    li a { border-bottom: 1px dotted var(--border); }
+    li:last-child a { border: none; }
+    h2 { font-size: 2.1rem; }
+  }
+</style>

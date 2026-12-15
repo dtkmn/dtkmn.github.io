@@ -41,62 +41,30 @@ const projectKey: ProjectKey =
     ? variant
     : "default";
 
-const visualMeta: Record<
-  ProjectKey,
-  {
-    icon: IconName;
-    kicker: string;
-    title: string;
-    summary: string;
-    badge: string;
-  }
-> = {
+const visualMeta: Record<ProjectKey, { title: string; summary: string }> = {
   loopwright: {
-    icon: "archive",
-    kicker: "Flight recorder",
-    title: "Agent loops need replayable evidence.",
-    summary:
-      "The report captures context, evidence, checks, verifier decisions, retries, refusals, public projections, and exports for review.",
-    badge: "Trace + replay",
+    title: "Why did the answer change?",
+    summary: "Start with the final answer and follow its history back through the checks, earlier drafts and original sources.",
   },
   "mcp-gateway-core": {
-    icon: "layers",
-    kicker: "Contract boundary",
-    title: "Governance contracts, not a gateway runtime.",
-    summary:
-      "The proof is the narrowness: JDK-only core contracts, an optional WebFlux adapter, and scanner or data-plane behavior kept downstream.",
-    badge: "Core + adapter",
+    title: "Who decides which tools can run?",
+    summary: "The host supplies the tools and the identity. The Java library handles policy decisions, with an optional adapter for Spring.",
   },
   "mcp-zap-server": {
-    icon: "shield",
-    kicker: "Security flow",
-    title: "Agent scanning with hard boundaries.",
-    summary:
-      "The useful proof is not that an agent can call a scanner. It is that auth, URL validation, limits, docs, and a demo path exist around the call.",
-    badge: "Auth + limits",
+    title: "What happens between the question and the report?",
+    summary: "The MCP server sits between the assistant and ZAP. It checks permissions and limits before passing a request along.",
   },
   "rtb-ingress-benchmark": {
-    icon: "gauge",
-    kicker: "Benchmark surface",
-    title: "The comparison is only useful when the controls are visible.",
-    summary:
-      "The harness frames runtime comparison around mode, workload, observability, and bottleneck separation instead of one flattering chart.",
-    badge: "Modes + controls",
+    title: "Where do I stop the clock?",
+    summary: "I can stop when the service takes the request, when it queues the message, or when Kafka confirms receipt. Each measures something different.",
   },
   "spring-boot-playground": {
-    icon: "layers",
-    kicker: "Starter baseline",
-    title: "Two starter lanes. One exact baseline.",
-    summary:
-      "Spring Boot 4.1.1 spans the default MVC/JPA and advanced WebFlux/R2DBC templates; both use a digest-pinned, non-root distroless Java 21 runtime.",
-    badge: "Boot 4.1 + Java 21",
+    title: "Two ways to start a service",
+    summary: "The two templates share a Java 21 runtime. One uses MVC and JPA, the other uses WebFlux and R2DBC.",
   },
   default: {
-    icon: "terminal",
-    kicker: "Proof map",
-    title: `${title} has inspection surface.`,
-    summary: "The project is framed around code, delivery material, and technical decisions that can be inspected.",
-    badge: "Inspectable",
+    title,
+    summary: "What I used to build it.",
   },
 };
 
@@ -148,14 +116,6 @@ const loopwrightGuardrails = ["LoopReport", "JSONL export", "review before shari
 ---
 
 <figure class:list={["project-proof-visual", `project-proof-visual--${projectKey}`]}>
-  <div class="project-proof-visual-head">
-    <p class="project-proof-visual-kicker">
-      <UiIcon name={meta.icon} class="project-proof-visual-kicker-icon" />
-      <span>{meta.kicker}</span>
-    </p>
-    <span class="project-proof-visual-badge">{meta.badge}</span>
-  </div>
-
   <figcaption>
     <p class="project-proof-visual-title">{meta.title}</p>
     <p class="project-proof-visual-summary">{meta.summary}</p>
@@ -277,7 +237,15 @@ const loopwrightGuardrails = ["LoopReport", "JSONL export", "review before shari
 <style>
   .project-proof-visual {
     min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0 0 1.75rem;
+    border-bottom: 1px solid var(--border);
   }
+
+  .project-proof-visual::before { display: none; }
 
   .project-proof-visual-title {
     max-width: 100%;
@@ -312,13 +280,6 @@ const loopwrightGuardrails = ["LoopReport", "JSONL export", "review before shari
   }
 
   @media (max-width: 720px) {
-    .project-proof-visual-head {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
     .project-proof-visual-title {
       font-size: 1.75rem;
     }

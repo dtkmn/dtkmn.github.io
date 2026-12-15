@@ -1,33 +1,22 @@
 ---
 import { siteConfig } from "@/config/site";
-
-const year = new Date().getFullYear();
+const links = siteConfig.socialLinks.filter(link => ["GitHub", "RSS"].includes(link.label));
 ---
-
-<footer class="site-footer">
-  <div class="site-footer-copy">
-    <p class="site-footer-title">Benchmarks, systems, and technical writing with proof attached.</p>
-    <p>
-      Site-first publishing. Repositories, docs, demos, and syndication branch out from here.
-    </p>
-  </div>
-  <div class="site-footer-links">
-    <a href="/topics/">Topics</a>
-    <a href="/projects/">Projects</a>
-    {siteConfig.socialLinks
-      .filter((link) => ["GitHub", "LinkedIn", "Medium", "RSS"].includes(link.label))
-      .map((link) => (
-        <a
-          href={link.href}
-          rel="noreferrer noopener"
-          target={link.href.startsWith("http") ? "_blank" : undefined}
-          data-goatcounter-click={link.analyticsEvent}
-          data-goatcounter-title={link.analyticsEvent ? `${link.label} conversion` : undefined}
-        >
-          {link.label}
-        </a>
-      ))}
-    <a href="/privacy/">Privacy</a>
-  </div>
-  <p class="site-footer-meta">© {year} {siteConfig.siteTitle}</p>
+<footer>
+  {links.map(({label, href, analyticsEvent}) => (
+    <a href={href} data-goatcounter-click={analyticsEvent} data-goatcounter-title={label + " conversion"}>{label}</a>
+  ))}
+  <a class="privacy" href="/privacy/">Privacy</a>
 </footer>
+
+<style>
+  footer {
+    display: flex;
+    align-items: baseline;
+    gap: 1.75em;
+    margin: clamp(1.8rem, 3.3vw, 2.5rem) 0;
+    font: 400 clamp(0.9rem, 1.55vw, 1.1rem)/1.5 var(--mono);
+  }
+  a { padding-block: 0.6rem; }
+  .privacy { margin-left: auto; font-size: 0.9em; color: var(--quiet); }
+</style>

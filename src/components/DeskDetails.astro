@@ -1,0 +1,71 @@
+<div class="details" aria-hidden="true">
+  <span class="shutter"></span>
+  <span class="led"></span>
+  <svg class="steam" viewBox="0 0 60 110" preserveAspectRatio="none" fill="none">
+    <path pathLength="100" d="M31 108C49 77 4 72 18 51S42 28 20 6" />
+    <path pathLength="100" d="M29 108C36 77 11 75 29 54S37 24 26 3" />
+  </svg>
+  <svg class="page" viewBox="0 0 60 52" preserveAspectRatio="none">
+    <path class="shadow" d="M6 43Q20 36 20 14L30 9 52 28Q50 35 6 43Z" />
+    <path class="fold" d="M6 43Q23 30 21 9L42 4Q45 27 6 43Z" />
+    <path fill="none" stroke="#ffe6a6" stroke-width="2" d="M13 38Q36 23 40 7" />
+  </svg>
+</div>
+<style>
+  .details { position: absolute; inset: 0; pointer-events: none; }
+  .details > * { position: absolute; }
+  .shutter {
+    left: 83.1%; top: 78.35%; width: 8.3%; height: 6.8%;
+    clip-path: polygon(14% 0, 100% 23%, 87% 99%, 0 71%, 14% 0, 67% 19%, 55% 80%, 75% 87%, 86% 27%, 67% 19%);
+    overflow: hidden;
+  }
+  :global([data-theme="light"]) .shutter { left: 83.1%; top: 76.2%; }
+  .shutter::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(112deg, transparent 29%, #fff5ae66 40%, #fffddd 47% 51%, transparent 54% 56%, #fffbd8b0 57% 59%, transparent 64%);
+    animation: glint 12s steps(18) infinite;
+  }
+  @keyframes glint {
+    0%, 12% { transform: translateX(-80%); }
+    20%, 100% { transform: translateX(83%); }
+  }
+  .led {
+    left: 84.22%; top: 66.04%; width: .47%; aspect-ratio: 1;
+    translate: -50% -50%; background: #ffca85;
+    box-shadow: 0 0 .23cqw .1cqw #ff3924, 0 0 .67cqw .17cqw #ff160d;
+    animation: pulse 7s steps(3) infinite;
+  }
+  :global([data-theme="light"]) .led { top: 64.64%; left: 84.17%; }
+  @keyframes pulse {
+    0%, 52%, 64%, 100% { opacity: 0; }
+    54%, 59% { opacity: 1; }
+  }
+  .steam {
+    left: 5.05%; top: 55.25%; width: 3.7%; height: 11.8%;
+    stroke: #ffe3bb; stroke-width: 4; stroke-linecap: round;
+  }
+  :global([data-theme="light"]) .steam { top: 53.9%; }
+  .steam path { stroke-dasharray: 32 104; animation: drift 5.7s steps(38) infinite; }
+  .steam path + path { animation-delay: -2.4s; stroke-width: 2.7; }
+  @keyframes drift {
+    from { stroke-dashoffset: 34; opacity: 0; }
+    35% { opacity: .54; }
+    74%, to { stroke-dashoffset: -103; opacity: 0; }
+  }
+  .page {
+    width: 3.65%; height: 5.5%; left: 27.35%; top: 89.4%;
+    transform-origin: 13% 82%;
+    animation: lift 16s steps(5) infinite;
+  }
+  :global([data-theme="light"]) .page { top: 86.6%; left: 27.33%; }
+  .shadow { fill: #44220d; opacity: .55; }
+  .fold { fill: #ebb16a; stroke: #5c310e; stroke-width: 1.6; }
+  :global([data-theme="light"]) .fold { fill: #ffda89; }
+  @keyframes lift {
+    0%, 38%, 50%, 100% { opacity: 0; transform: scale(.17); }
+    40%, 48% { opacity: 1; transform: scale(.54); }
+    43%, 45% { opacity: 1; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .details { display: none; } }
+</style>

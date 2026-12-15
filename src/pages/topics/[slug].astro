@@ -1,8 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
-import ArticleCard from "@/components/ArticleCard.astro";
-import ProjectCard from "@/components/ProjectCard.astro";
-import UiIcon from "@/components/UiIcon.astro";
+import ReadingList from "@/components/ReadingList.astro";
+import ProjectList from "@/components/ProjectList.astro";
 import { topicHubs, type TopicHub } from "@/config/topics";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -50,61 +49,29 @@ const { topic, articles, projects } = Astro.props;
 ---
 
 <BaseLayout title={topic.name} description={topic.description}>
-  <section class="page-lead topic-lead">
-    <a class="project-back-link" href="/topics/">
-      <UiIcon name="arrow-right" class="project-back-link-icon" />
-      <span>All topic hubs</span>
-    </a>
-    <p class="eyebrow">Topic hub</p>
-    <h1>{topic.name}</h1>
-    <p class="page-lead-summary">{topic.summary}</p>
-  </section>
-
-  <section class="section-block home-section topic-positioning">
-    <div class="section-heading">
-      <p class="eyebrow">Position</p>
-      <h2>{topic.thesis}</h2>
-    </div>
-    <div class="topic-copy">
+  <section class="page-intro">
+    <h1 class="title">{topic.name}</h1>
+    <div class="prose">
       {topic.body.map((paragraph) => <p>{paragraph}</p>)}
     </div>
   </section>
-
-  <section class="section-block home-section">
-    <div class="section-heading">
-      <p class="eyebrow">Working principles</p>
-      <h2>The filters applied to the work.</h2>
-    </div>
-    <div class="principles-grid">
-      {topic.principles.map((principle) => (
-        <article class="principle-card">
-          <div class="principle-card-head">
-            <UiIcon name={principle.icon} class="principle-icon" />
-            <h3>{principle.title}</h3>
-          </div>
-          <p>{principle.body}</p>
-        </article>
-      ))}
-    </div>
+  <section>
+    <h2 class="subheading">Writing</h2>
+    <ReadingList entries={articles} />
   </section>
-
-  <section class="section-block home-section">
-    <div class="section-heading">
-      <p class="eyebrow">Selected writing</p>
-      <h2>Arguments that establish the point of view.</h2>
-    </div>
-    <div class="stack-grid">
-      {articles.map((entry) => <ArticleCard entry={entry} />)}
-    </div>
+  <section>
+    <h2 class="subheading">Projects</h2>
+    <ProjectList projects={projects} />
   </section>
-
-  <section class="section-block home-section">
-    <div class="section-heading">
-      <p class="eyebrow">Project evidence</p>
-      <h2>Systems where the claims can be inspected.</h2>
+  <details>
+    <summary>How I approach this</summary>
+    <div class="prose">
+      <p>{topic.thesis}</p>
+      {topic.principles.map(({title, body}) => <p><strong>{title}.</strong> {body}</p>)}
     </div>
-    <div class="feature-grid">
-      {projects.map((project) => <ProjectCard project={project} variant="feature" />)}
-    </div>
-  </section>
+  </details>
+  <a href="/topics/" class="text-link">All topics</a>
 </BaseLayout>
+<style>
+  summary { cursor: pointer; font: 500 1.45rem/1.25 var(--serif); }
+</style>

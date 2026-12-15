@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Entry = CollectionEntry<"articles"> | CollectionEntry<"notes">;
+interface Props {
+  entries: Entry[];
+}
+
+const { entries } = Astro.props;
+const date = new Intl.DateTimeFormat("en-AU", { month: "short", year: "numeric", timeZone: "UTC" });
+---
+<ul role="list">
+  {entries.map(({ collection, id, data }) => (
+    <li>
+      <a href={`/${collection === "notes" ? "notes" : "posts"}/${id}/`}>
+        <span>{data.title}</span>
+        <time datetime={data.date.toISOString().slice(0, 10)}>{date.format(data.date)}</time>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 19 19 5M7 5h12v12" />
+        </svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { list-style: none; padding: 0; margin: 0; }
+  svg {
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    fill: none;
+  }
+  li { border-bottom: 1px solid var(--border); }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+    font: 420 clamp(1.3rem, 2.67cqw, 2rem)/1.2 var(--serif);
+    padding: 0.72rem 0.25rem 0.54rem 0;
+  }
+  time { font: 400 clamp(0.9rem, 1.87cqw, 1.375rem)/1.3 var(--mono); }
+  a svg { width: 0.84em; }
+  time, a svg { transform: translateY(-0.1em); }
+  a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a svg { transition: translate 160ms ease-out; }
+    a:hover svg { translate: 2px -2px; }
+  }
+  @media (max-width: 660px) {
+    a { grid-template-columns: 1fr auto; gap: 0.4rem 1rem; padding-block: 0.95rem; }
+    span { text-wrap: pretty; }
+    time { grid-row: 2; color: var(--quiet); font-size: 0.85rem; transform: none; }
+    a svg { grid-column: 2; grid-row: 1; }
+  }
+</style>

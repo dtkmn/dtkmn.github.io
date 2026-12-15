@@ -1,0 +1,163 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import UiIcon from "@/components/UiIcon.astro";
+import { getPublishedArticles } from "@/lib/content";
+
+const latest = (await getPublishedArticles()).slice(0, 4);
+const published = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+---
+
+<BaseLayout title="My notebook" description="My latest articles and a thought experiment about AI agents, the rules they follow and the people those rules can leave out.">
+  <article class="notebook">
+    <a class="back" href="/">
+      <UiIcon name="arrow-right" />
+      <span>Back to the room</span>
+    </a>
+    <h1>My notebook</h1>
+    <section aria-labelledby="latest">
+      <div class="more">
+        <h2 id="latest">Latest articles</h2>
+        <a href="/articles/">
+          <span>All writing</span>
+          <UiIcon name="arrow-right" />
+        </a>
+      </div>
+      <ul role="list">
+        {latest.map(({ id, data }) => (
+          <li>
+            <a href={`/posts/${id}/`}>
+              <time datetime={data.date.toISOString().slice(0, 10)}>{published.format(data.date)}</time>
+              <span>{data.title}</span>
+              <UiIcon name="arrow-right" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="experiment" aria-labelledby="agent-rules">
+      <h2 id="agent-rules">What if the rule is wrong?</h2>
+      <p>In <a href="/projects/mcp-zap-server/">MCP ZAP Server</a>, I can decide which tools an AI agent can use. I’m building <a href="https://astraform.ai/">Astraform</a> to try out different rules with simulated customers.</p>
+      <p>Imagine a bank’s AI agent refers a customer to a specialist after <strong>two</strong> signs of financial trouble. Tomorrow it takes <strong>three</strong>.</p>
+      <details>
+        <summary>Who would you test first?</summary>
+        <p>I’d start with the customer showing <strong>exactly two</strong> signs. Today they get a referral. Tomorrow they don’t. The agent followed the rule both times.</p>
+      </details>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const answer = document.querySelector<HTMLDetailsElement>(".experiment details");
+  answer?.addEventListener("toggle", () => {
+    if (answer.open) answer.scrollIntoView({ block: "nearest" });
+  });
+</script>
+
+<style>
+  :global(.journal:has(.notebook)) { width: 100%; }
+  :global(.journal:has(.notebook) > footer) { display: none; }
+  .notebook {
+    --paper-ink: #10152e;
+    --paper-link: #00484a;
+    /* The native page begins 13% down the artwork. Crop the desk above it to fit the masthead. */
+    background: #fef6e6 url("/room/paper.webp") center bottom / 100% 106.3% no-repeat;
+    color: var(--paper-ink);
+    color-scheme: light;
+    min-height: max(58.7vw, calc(100svh - var(--mast-height, 4rem)));
+    padding: max(6.25vw, 9svh) 20.2% 1.5em 22.2%;
+    font: 400 clamp(1.1rem, 1.64vw, 2.4rem)/1.35 "IBM Plex Sans", sans-serif;
+  }
+  .notebook ::selection { background: #cce2d9; color: var(--paper-ink); }
+  h1, h2, p, ul { margin: 0; }
+  h1, h2 { text-wrap: balance; }
+  h1 {
+    font: 610 3.68em/1 var(--serif);
+    margin: 0.24em 0 0.13em;
+    letter-spacing: -0.035em;
+  }
+  section {
+    padding-top: 1.22em;
+    border-top: max(2px, 0.09em) solid currentColor;
+  }
+  section + section { margin-top: 1.04em; }
+  h2 { font: 600 2.19em/1.05 var(--serif); letter-spacing: -0.025em; }
+  p { margin: 0.38em 0 0.65em; text-wrap: pretty; }
+  .experiment a, summary {
+    text-decoration: underline 0.06em;
+    text-underline-offset: 0.17em;
+  }
+  summary {
+    color: var(--paper-link);
+    cursor: pointer;
+    width: fit-content;
+    min-height: 44px;
+    padding-block: 0.3em;
+    font: 540 1.2em/1.25 var(--serif);
+  }
+  summary::marker { font-size: 0.7em; }
+  details p { border-left: 0.15em solid var(--paper-link); padding-left: 0.8em; }
+  .back, .more, .more a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .back, .more a {
+    width: fit-content;
+    min-height: 44px;
+    gap: 0.25em;
+  }
+  .back { font: 500 0.83em/1.2 "IBM Plex Sans", sans-serif; }
+  .back :global(svg) { rotate: 180deg; }
+  .more { justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.6em; }
+  .more a { font: 500 0.8em/1.25 var(--mono); }
+  a { color: var(--paper-link); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--paper-link); }
+  a span { text-decoration: underline 0.055em; text-underline-offset: 0.19em; }
+  a:hover span, a:focus-visible span, .experiment a:hover, summary:hover { text-decoration-thickness: 0.1em; }
+  a :global(svg) { width: 1.25em; height: 1.25em; }
+  ul { padding: 0; list-style: none; }
+  li a {
+    display: grid;
+    grid-template-columns: 5.6em minmax(0, 1fr) auto;
+    gap: 0.55em;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.27em 0;
+    font: 540 1.2em/1.17 var(--serif);
+  }
+  li :global(svg), time { color: var(--paper-ink); }
+  time { font: 400 0.7em/1.25 var(--mono); }
+  li span { padding-top: 0.1em; text-wrap: balance; }
+  @media (prefers-reduced-motion: no-preference) {
+    a :global(svg) { transition: translate 140ms ease-out; }
+    a:hover :global(svg) { translate: 0.12em 0; }
+  }
+  @media (max-width: 65rem), (max-aspect-ratio: 6/5) {
+    .notebook {
+      /* Keep the right edge of the binding (18.5% of the source) just outside the text. */
+      background-size: max(142%, 135svh) 106.3%;
+      background-position-x: calc(18.5% - 18.5cqw + 4rem);
+      padding: max(6rem, 11svh) 8% 3rem 6rem;
+      font-size: 1.16rem;
+    }
+  }
+  @media (max-width: 44rem) {
+    .notebook {
+      background-size: auto 106.3%;
+      background-position-x: calc(18.5% - 18.5cqw + 2.4rem);
+      padding-inline: 3rem 1.2rem;
+      font-size: 1.08rem;
+      line-height: 1.45;
+    }
+    h1 { font-size: clamp(2.5rem, 12vw, 3.6rem); margin: 0.3em 0; }
+    h2 { font-size: clamp(1.85rem, 7.7vw, 2.4rem); }
+    .back { font-size: 1rem; }
+    li a { padding-block: 0.55em; grid-template-columns: 1fr auto; row-gap: 0.2em; }
+    time { grid-column: 1 / -1; }
+    li span { grid-column: 1; grid-row: 2; }
+    li :global(svg) { grid-column: 2; grid-row: 2; }
+    .more { margin-bottom: 0; }
+  }
+</style>
