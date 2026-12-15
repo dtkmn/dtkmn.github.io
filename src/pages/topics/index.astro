@@ -1,13 +1,160 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Pencil from "@/components/Pencil.astro";
+import TopicDisk from "@/components/TopicDisk.astro";
+import Leader from "@/components/Leader.astro";
 import { topicHubs, topicUrl } from "@/config/topics";
+
+const diskLabels = {
+  "ai-systems": "AI",
+  "backend-performance": "JVM",
+  "cloud-delivery": "Cloud",
+};
+const count = (total: number, noun: string) => total + " " + noun + (total === 1 ? "" : "s");
 ---
 <BaseLayout title="Topics" description="Explore Daniel Tse’s writing and projects by topic.">
-  <section class="letter page-intro">
-    <h1 class="title">By topic</h1>
-    {topicHubs.map(topic => (
-      <p><a href={topicUrl(topic.slug)}>{topic.name}</a></p>
-    ))}
-    <p><a href="/articles/">All writing</a></p>
-  </section>
+  <div class="contents">
+    <header>
+      <h1>By topic<Pencil /></h1>
+      <a class="back" href="/articles/"><span aria-hidden="true">←</span> All writing</a>
+      <nav aria-label="Choose a disk">
+        {topicHubs.map(topic => (
+          <a href={topicUrl(topic.slug)} data-volume={topic.slug} aria-label={diskLabels[topic.slug] + " disk · " + topic.name}>
+            <TopicDisk slug={topic.slug} />
+          </a>
+        ))}
+      </nav>
+    </header>
+    <div class="rule"></div>
+    <ol role="list">
+      {topicHubs.map((topic, index) => (
+        <li>
+          <a class="chapter" data-volume={topic.slug} href={topicUrl(topic.slug)}>
+            <span class="number">{String(index + 1).padStart(2, "0")}</span>
+            <span class="title-line">
+              <span class="name">{topic.name}</span>
+              <Leader />
+            </span>
+            <span class="counts">
+              {count(topic.articleSlugs.length, "article")} · {count(topic.projectSlugs.length, "project")}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
 </BaseLayout>
+
+<style>
+  header {
+    display: grid;
+    grid-template-columns: 49% 51%;
+    grid-template-rows: 1fr auto;
+    padding: 4.7cqw 0 3.6cqw;
+    align-items: center;
+  }
+  h1 {
+    position: relative;
+    width: fit-content;
+    font: 750 12.25cqw/1 var(--serif);
+    letter-spacing: -.035em;
+    margin: .14em 0 0;
+    white-space: nowrap;
+  }
+  h1 :global(.pencil) { width: 85%; left: 3%; bottom: -.247em; transform: rotate(-2deg); }
+  .back {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: .55em;
+    min-height: 44px;
+    font: 500 clamp(.9rem, 2.2cqw, 1.14rem)/1.4 var(--mono);
+    text-decoration: underline;
+    text-underline-offset: .24em;
+  }
+  .back:hover { color: var(--spot); }
+  nav { grid-area: 1 / 2 / 3 / 3; position: relative; aspect-ratio: 1.89; isolation: isolate; }
+  /* Rotate the hit targets with the cases. Only the artwork lifts. */
+  nav a {
+    position: absolute;
+    width: 33.2%;
+    aspect-ratio: 1;
+    top: 24%;
+    left: var(--left);
+    rotate: var(--tilt);
+    z-index: var(--front, var(--layer));
+    border-radius: 3%;
+  }
+  nav a :global(.disk) {
+    position: absolute;
+    inset: -6.25%;
+    width: 112.5%;
+  }
+  nav [data-volume="ai-systems"] { --left: 3%; --tilt: -10deg; --layer: 3; }
+  nav [data-volume="backend-performance"] { --left: 33.4%; --tilt: 3deg; top: 8%; --layer: 2; }
+  nav [data-volume="cloud-delivery"] { --left: 63.8%; --tilt: 11deg; --layer: 1; }
+  ol { list-style: none; margin: 1.85cqw 0 0; padding: 0; }
+  li + li { border-top: 1px solid var(--border); }
+  .chapter {
+    display: grid;
+    grid-template-columns: 2.12em minmax(0, 1fr);
+    gap: .2em .5em;
+    padding: .78em 0 .7em;
+    font: 680 clamp(1.43rem, 4.1cqw, 2.45rem)/1.1 var(--serif);
+    letter-spacing: -.018em;
+  }
+  .number {
+    grid-row: 1 / 3;
+    font: 500 1.57em/.98 var(--mono);
+    letter-spacing: -.035em;
+    color: var(--spot);
+    align-self: center;
+  }
+  .title-line { display: flex; align-items: end; gap: .35em; }
+  .counts { font: 400 clamp(.9rem, 2.1cqw, 1.1rem)/1.5 var(--mono); letter-spacing: 0; }
+  /* Moving between the disk fan and the list highlights the same chapter. */
+  .contents:has([data-volume="ai-systems"]:is(:hover, :focus-visible)) a[data-volume="ai-systems"],
+  .contents:has([data-volume="backend-performance"]:is(:hover, :focus-visible)) a[data-volume="backend-performance"],
+  .contents:has([data-volume="cloud-delivery"]:is(:hover, :focus-visible)) a[data-volume="cloud-delivery"] {
+    --front: 4;
+    --lift: -8%;
+    --highlight: var(--spot);
+    --decoration: underline;
+  }
+  .title-line { color: var(--highlight, inherit); }
+  .name {
+    text-wrap: balance;
+    text-decoration: var(--decoration, none);
+    text-underline-offset: .15em;
+    text-decoration-thickness: 1.5px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a :global(.disk) { translate: 0 var(--lift, 0); transition: translate .16s ease-out; }
+    nav a:hover::before { content: ""; position: absolute; inset: -9% 0 0; }
+  }
+  @media(min-width: 641px) {
+    .chapter:not([data-volume="ai-systems"]) .name { max-width: 10.25em; }
+  }
+  @media(max-width: 640px) {
+    header { padding: 1.75rem 0 1.2rem; grid-template-rows: auto auto; row-gap: .65rem; }
+    .back { font-size: clamp(.8rem, 3.8vw, 1rem); }
+    .chapter { gap: .48em .5em; padding: 1.08em 0; grid-template-columns: 1.75em minmax(0, 1fr); }
+    .number { font-size: 1.28em; align-self: start; }
+    .title-line { gap: .6em; }
+    .name { text-wrap: pretty; }
+    .counts { font-size: clamp(.77rem, 3.45vw, .94rem); }
+  }
+  @media(max-width: 370px) {
+    .chapter { font-size: 1.24rem; grid-template-columns: 1.7em minmax(0, 1fr); }
+    .title-line { gap: .3em; }
+  }
+  @media(max-width: 260px) {
+    header { display: flex; flex-direction: column; align-items: start; }
+    h1 { font-size: 20cqw; margin-bottom: .4em; }
+    nav { width: 100%; }
+    .chapter { grid-template-columns: 1fr; overflow-wrap: anywhere; }
+    .number { grid-row: auto; font-size: 1em; }
+    .title-line { font-size: .88em; }
+    .counts { font-size: .74rem; }
+  }
+</style>

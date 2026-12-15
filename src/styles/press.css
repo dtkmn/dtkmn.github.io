@@ -162,6 +162,16 @@ html[data-theme] body.press > .mast {
   .press .mast button { width: 1.9rem; }
   .press .toolrow { font-size: .81rem; gap: .45em; }
 }
+[data-theme="light"] .topic-page { --pencil: #ad452b; --spot: #21594b; }
+[data-theme="dark"] .topic-page { --pencil: #8fc593; --spot: #a4d7a3; }
+@media (max-width: 295px) {
+  .topic-page .mast { height: auto; display: grid; grid-template-columns: 1fr auto; gap: 0; }
+  .topic-page .mast .home { width: fit-content; }
+  .topic-page .mast .handle { display: inline; }
+  .topic-page .mast nav { grid-area: 2 / 1 / 3 / 3; gap: .45rem; flex-wrap: wrap; justify-content: center; }
+  .topic-page .mast button { grid-area: 1 / 2; }
+  .topic-page .journal > footer { font-size: .8rem; gap: .7em; flex-wrap: wrap; }
+}
 @media print {
   html:has(body.press), body.press {
     --ink-strong: #000 !important; --ink: #111 !important;

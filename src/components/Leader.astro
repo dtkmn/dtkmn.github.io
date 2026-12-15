@@ -1,0 +1,17 @@
+<span class="leader" aria-hidden="true"></span>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+  <path d="M5 19 19 5M7 5h12v12" />
+</svg>
+<style>
+  .leader {
+    flex: 1 0 1em;
+    height: 3px;
+    margin-bottom: .24em;
+    background: radial-gradient(circle, currentColor 1.25px, transparent 1.55px) 0 50% / 9px 3px repeat-x;
+  }
+  svg { width: .84em; flex: none; margin-bottom: .16em; margin-left: auto; }
+  @media (max-width: 640px) {
+    .leader { display: none; }
+    svg { align-self: center; }
+  }
+</style>

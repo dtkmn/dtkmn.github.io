@@ -13,6 +13,7 @@ export type TopicHub = {
   slug: string;
   name: string;
   shortName: string;
+  question: string;
   description: string;
   summary: string;
   thesis: string;
@@ -32,6 +33,7 @@ export const topicHubs = [
     slug: "ai-systems",
     name: "AI Systems and Agent Protocols",
     shortName: "AI systems",
+    question: "When an agent says “done”, can I replay what it did?",
     description:
       "Engineering guidance on MCP, agent loops, local models, verification, and the governance boundaries required for production AI systems.",
     summary:
@@ -73,6 +75,7 @@ export const topicHubs = [
     slug: "backend-performance",
     name: "Backend Performance and JVM Engineering",
     shortName: "Backend performance",
+    question: "If I change the workload, does the same runtime still win?",
     description:
       "Benchmarks, JVM architecture, runtime tradeoffs, and reusable service contracts for backend systems operating under production load.",
     summary:
@@ -111,6 +114,7 @@ export const topicHubs = [
     slug: "cloud-delivery",
     name: "Cloud Delivery and Platform Engineering",
     shortName: "Cloud delivery",
+    question: "If a release breaks at 2 am, how do I get the last good version back?",
     description:
       "Practical cloud delivery guidance covering Kubernetes, release paths, observability, security gates, and maintainable platform defaults.",
     summary:

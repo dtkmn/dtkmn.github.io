@@ -1,8 +1,10 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
-import ReadingList from "@/components/ReadingList.astro";
+import Pencil from "@/components/Pencil.astro";
+import TopicDisk from "@/components/TopicDisk.astro";
+import Leader from "@/components/Leader.astro";
 import ProjectList from "@/components/ProjectList.astro";
-import { topicHubs, type TopicHub } from "@/config/topics";
+import { topicHubs, topicUrl, type TopicHub } from "@/config/topics";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 type ArticleEntry = CollectionEntry<"articles">;
@@ -46,32 +48,175 @@ export async function getStaticPaths() {
 }
 
 const { topic, articles, projects } = Astro.props;
+const chapter = topicHubs.findIndex(({slug}) => slug === topic.slug);
+const total = topicHubs.length;
+const previous = topicHubs[(chapter + total - 1) % total];
+const next = topicHubs[(chapter + 1) % total];
+const number = (value: number) => String(value).padStart(2, "0");
+const date = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit", month: "short", year: "2-digit", timeZone: "UTC",
+});
+const lastWord = topic.name.lastIndexOf(" ") + 1;
 ---
 
 <BaseLayout title={topic.name} description={topic.description}>
-  <section class="page-intro">
-    <h1 class="title">{topic.name}</h1>
-    <div class="prose">
-      {topic.body.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
+  <div class="toolrow">
+    <a href="/topics/"><span aria-hidden="true">←</span> All topics</a>
+    <span>{number(chapter + 1)} / {number(total)}</span>
+  </div>
+  <div class="rule"></div>
+  <header class="opener" data-volume={topic.slug}>
+    <h1>{topic.name.slice(0, lastWord)}<span>{topic.name.slice(lastWord)}<Pencil /></span></h1>
+    <div class="illustration" aria-hidden="true"><TopicDisk slug={topic.slug} /></div>
+    <p>{topic.question}</p>
+  </header>
+  <section aria-labelledby="writing">
+    <h2 id="writing">Writing</h2>
+    <ul role="list">
+      {articles.map(({ id, data }) => (
+        <li>
+          <a href={"/posts/" + id + "/"}>
+            <time datetime={data.date.toISOString().slice(0,10)}>{date.format(data.date)}</time>
+            <span>{data.title}</span>
+            <Leader />
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
-  <section>
-    <h2 class="subheading">Writing</h2>
-    <ReadingList entries={articles} />
-  </section>
-  <section>
-    <h2 class="subheading">Projects</h2>
+  <section aria-labelledby="projects">
+    <h2 id="projects">Projects</h2>
     <ProjectList projects={projects} />
   </section>
   <details>
     <summary>How I approach this</summary>
     <div class="prose">
+      {topic.body.map(paragraph => <p>{paragraph}</p>)}
       <p>{topic.thesis}</p>
       {topic.principles.map(({title, body}) => <p><strong>{title}.</strong> {body}</p>)}
     </div>
   </details>
-  <a href="/topics/" class="text-link">All topics</a>
+  <nav aria-label="Chapters">
+    <a href={topicUrl(previous.slug)} rel="prev">
+      <span aria-hidden="true">←</span>
+      <span><small>Previous</small> {previous.shortName}</span>
+    </a>
+    <a href={topicUrl(next.slug)} rel="next">
+      <span><small>Next</small> {next.shortName}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </nav>
 </BaseLayout>
+
 <style>
-  summary { cursor: pointer; font: 500 1.45rem/1.25 var(--serif); }
+  .opener {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 27%;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 2.9cqw 3.4cqw;
+    padding: 3.5cqw 0;
+  }
+  h1 {
+    margin: .05em 0 .21em;
+    font: 755 clamp(2.15rem, 7.27cqw, 4.38rem)/1.03 var(--serif);
+    letter-spacing: -.026em;
+    text-wrap: balance;
+  }
+  @media(min-width: 641px) {
+    .opener:not([data-volume="ai-systems"]) h1 { font-size: 6.25cqw; }
+  }
+  h1 span { position: relative; display: inline-block; }
+  h1 :global(.pencil) { left: 0; bottom: -.31em; width: 103%; rotate: -2deg; }
+  .opener p {
+    margin: 0;
+    color: var(--ink);
+    font: 500 clamp(1rem, 2.18cqw, 1.18rem)/1.54 var(--mono);
+    letter-spacing: -.035em;
+    text-wrap: pretty;
+  }
+  .illustration { grid-area: 1 / 2 / 3 / 3; position: relative; width: 94%; justify-self: center; }
+  .illustration :global(.disk) { rotate: 8deg; }
+  section { border-top: 1px solid var(--rule); padding: 1.8rem 0 1.25rem; }
+  h2 {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    gap: .56em;
+    font: 730 clamp(2rem, 4.8cqw, 2.85rem)/1 var(--serif);
+    letter-spacing: -.026em;
+  }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+  ul { margin: .55rem 0 0; padding: 0; list-style: none; }
+  li a {
+    display: flex;
+    align-items: end;
+    gap: .55em;
+    min-height: 44px;
+    font: 600 clamp(1.24rem, 2.95cqw, 1.63rem)/1.23 var(--serif);
+    letter-spacing: -.014em;
+    padding-block: .44em .38em;
+  }
+  li span { text-wrap: pretty; }
+  time {
+    color: var(--spot);
+    font: 500 clamp(.88rem, 2.1cqw, 1.055rem)/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0;
+    flex: 0 0 10.6ch;
+    align-self: start;
+    white-space: nowrap;
+  }
+  li a:is(:hover,:focus-visible) { color: var(--spot); }
+  li a:is(:hover,:focus-visible) span { text-decoration: underline 1px; text-underline-offset: .16em; }
+  details { margin-bottom: 1rem; }
+  summary {
+    cursor: pointer;
+    padding: .65rem 0;
+    color: var(--spot);
+    font: 500 clamp(.98rem, 2.3cqw, 1.15rem)/1.5 var(--mono);
+    text-decoration: underline 1px;
+    text-underline-offset: .25em;
+  }
+  summary:hover, nav a:hover { text-decoration-thickness: 2px; }
+  .prose { max-width: 100%; margin: 1rem auto; }
+  .prose p { font-size: clamp(1.08rem, 2.3cqw, 1.19rem); line-height: 1.65; }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.2rem;
+    font: 500 clamp(.95rem, 2.1cqw, 1.1rem)/1.5 var(--mono);
+  }
+  nav a {
+    justify-self: start;
+    display: flex;
+    align-items: baseline;
+    gap: .55em;
+    padding: .22em 0;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  nav a[rel="next"] { justify-self: end; text-align: right; }
+  nav small { color: var(--spot); display: block; margin-bottom: .22em; font-size: .85em; }
+  @media(max-width: 640px) {
+    .opener { padding: 1.55rem 0 1.25rem; gap: 1.4rem 2cqw; }
+    h1 { font-size: 8.8cqw; line-height: 1.065; }
+    .opener p { grid-column: 1/-1; font-size: clamp(.94rem, 3.9vw, 1.08rem); }
+    .illustration { grid-row: 1; }
+    section { padding: 1.5rem 0 1rem; }
+    li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .28em .8em; padding-block: .7em; }
+    li + li { border-top: 1px dotted var(--border); }
+    time { grid-column: 1/-1; font-size: .84rem; }
+    nav { font-size: clamp(.82rem, 3.75vw, 1rem); gap: .75rem; }
+    nav a { gap: .4em; }
+  }
+  @media(max-width: 260px) {
+    .opener { display: block; }
+    .illustration { width: 55%; margin: 1rem auto; }
+    h1 { font-size: 12cqw; }
+    li a, section, nav { overflow-wrap: anywhere; }
+    nav { grid-template-columns: 1fr; }
+  }
 </style>

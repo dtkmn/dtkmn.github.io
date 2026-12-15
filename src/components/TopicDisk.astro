@@ -1,0 +1,21 @@
+---
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+<span class="disk" data-volume={slug} aria-hidden="true"></span>
+
+<style>
+  .disk {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    background: url("/zine/disks.webp") left center / 300% 100% no-repeat;
+    filter: drop-shadow(1px 2px 1px #180f0c50) drop-shadow(1px 4px 3px #180f0c20);
+    pointer-events: none;
+  }
+  :global([data-theme="dark"]) .disk {
+    filter: drop-shadow(0 0 1px #fff2cc94) drop-shadow(2px 5px 3px #0009);
+  }
+  [data-volume="backend-performance"] { background-position-x: center; }
+  [data-volume="cloud-delivery"] { background-position-x: right; }
+</style>
