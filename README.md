@@ -1,53 +1,57 @@
-# danieltse.org
+# [danieltse.org](https://danieltse.org/)
 
-Astro source for `danieltse.org`, a technical publication for essays, notes, and selected platform engineering work.
+I’m Daniel Tse. I write code in Sydney. My first computer was a 486.
 
-## Commands
+When I saw *The Matrix*, I wanted to know what those falling numbers meant. In [my 486 room](https://danieltse.org/), you can click the rain outside the window and decode it.
 
-Requires Node.js 22.23.4 or newer. CI uses Node.js 26.12.1.
+<a href="https://danieltse.org/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/room/night.webp">
+    <img src="public/room/day.webp" alt="Enter the pixel art room overlooking Sydney Harbour, with a 486, a notebook and a cassette deck on the desk">
+  </picture>
+</a>
 
-- `npm ci`
-- `npm run dev`
-- `npm run check`
-- `npm run build`
+Choose **Explore** to see what you can click, or type `help` at the prompt. On a phone, swipe between the window, the 486 and the tape deck.
 
-## Content
+Open [my notebook](https://danieltse.org/notebook/) for the latest articles, browse the [floppy disks](https://danieltse.org/topics/) for AI agents, JVM performance and cloud delivery, or click the coffee mug for a random read.
 
-- Long-form essays: `src/content/articles`
-- Notes: `src/content/notes`
-- Project pages: `src/content/projects`
-- Site settings: `src/config/site.ts`
+[All writing](https://danieltse.org/articles/) · [Projects](https://danieltse.org/projects/) · [About](https://danieltse.org/about/) · [RSS](https://danieltse.org/feed.xml)
 
-Historical Medium imports keep their original Medium URL in `canonicalUrl`. New posts should publish site-first and syndicate to Medium afterward.
+## Inside the room
 
-This is a public repository. All tracked source, frontmatter, drafts, comments, and Git history are publicly readable. `draft: true` only excludes an entry from the generated website. Keep private review notes, advisor discussions, and unpublished personal material outside this repository.
+Astro builds the site as static HTML. The [desk objects](src/pages/index.astro) are links and buttons positioned over [day and night artwork](public/room/) with [CSS](src/styles/room.css). The [room script](src/lib/room.ts) handles the terminal commands, hints and camera movement.
 
-Use `archiveNote` for factual, dated context that is suitable for readers; it appears on article pages, cards, and `llms.txt`. Keep historical examples available, identify their original environment, and distinguish current project behavior from dated release history. Verify version claims against the project's release notes and implementation before updating them.
+The cassette plays *Harbour Static*, an [eight-bar piano loop](src/lib/mixtape.ts) written in TypeScript. The browser synthesises each note with the Web Audio API.
 
-## Analytics
+## Run locally
 
-The site uses GoatCounter for privacy-friendly page analytics and explicit conversion events. Analytics is omitted from builds unless `PUBLIC_GOATCOUNTER_CODE` is set.
-
-The browser integration pins GoatCounter `count.v5.js` with Subresource Integrity and skips analytics when Global Privacy Control or Do Not Track is enabled. Keep GoatCounter's individual-pageview collection disabled and the dashboard private.
-
-1. Create a site at [GoatCounter](https://www.goatcounter.com/), using `danieltse.org` as the site domain.
-2. Add the GoatCounter code, which is the subdomain prefix in `https://CODE.goatcounter.com`, as the GitHub Actions repository variable `PUBLIC_GOATCOUNTER_CODE`.
-3. Deploy from `master`; the Pages workflow exposes the variable only while Astro builds the static site.
-
-With the GitHub CLI, the repository variable can be set with:
+Use Node.js 22.23.4 or newer with npm. Install the dependencies and start Astro from the repository root.
 
 ```sh
-gh variable set PUBLIC_GOATCOUNTER_CODE --body "YOUR_GOATCOUNTER_CODE"
+npm ci
+npm run dev
 ```
 
-Tracked outcomes:
+Open the local URL Astro prints. To preview the production site, check the source, build into `dist/` and serve the result locally.
 
-- `conversion:project:repository:<slug>`: project repository link
-- `conversion:project:documentation:<slug>`: project documentation link
-- `conversion:project:demo:<slug>`: project demo link
-- `conversion:profile:github`: GitHub profile link
-- `conversion:profile:linkedin`: LinkedIn profile link
-- `conversion:subscribe:rss`: RSS feed link
-- `engagement:project:evidence:<type>:<slug>`: project reference link
+```sh
+npm run check
+npm run build
+npm run preview
+```
 
-Event names contain static labels and project slugs. See the public privacy page for data handling details.
+## Writing and projects
+
+Add Markdown or MDX files to [articles](src/content/articles/), [notes](src/content/notes/) or [projects](src/content/projects/). The [collection schemas](src/content.config.ts) define the frontmatter for each. [Site settings](src/config/site.ts) include the author, profile links and featured articles.
+
+- [Writing](src/pages/articles/index.astro) lists articles and notes newest first. The [notebook](src/pages/notebook.astro) picks up the four latest articles automatically.
+- The disks on **By topic** use [curated lists](src/config/topics.ts). Add slugs in reading order. Each must point to a published article or a published project with a detail page, or the build fails.
+- Publish new articles here before syndicating them to Medium. For older Medium imports, keep the original URL in `canonicalUrl` and add a dated `archiveNote` to put the original example in context. If you set `mediumUrl` on an import, it must match the canonical URL.
+
+**This repository is public.** Setting `draft: true` hides an entry from the generated site. Its source and Git history remain public.
+
+## Hosting and analytics
+
+The [GitHub Pages workflow](.github/workflows/deploy.yml) builds and publishes `dist/` on pushes to `master`. [CNAME](public/CNAME) contains the custom domain.
+
+GoatCounter is optional. Leave `PUBLIC_GOATCOUNTER_CODE` unset to omit the analytics script. To enable it on Pages, set that repository variable to the GoatCounter subdomain prefix. Keep the dashboard private and individual pageviews disabled. See the [event definitions](src/config/analytics.ts) and [privacy page](https://danieltse.org/privacy/).
