@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import { getCollection, render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 
@@ -28,5 +29,5 @@ const readingTime = Math.max(1, Math.round((article.body ?? "").split(/\s+/u).fi
   readingTime={readingTime}
   kind="article"
 >
-  <Content />
+  <Content components={{ a: Link }} />
 </PostLayout>

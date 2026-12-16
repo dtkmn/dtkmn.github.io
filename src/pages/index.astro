@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Kookaburra from "@/components/Kookaburra.astro";
 import DeskDetails from "@/components/DeskDetails.astro";
@@ -91,7 +92,7 @@ const program = [
               <p>You found my 486. :D</p>
               <p>I’m dtkmn on GitHub.</p>
             </div>
-            <a class="launch" href="https://github.com/dtkmn">Find me on GitHub ↗</a>
+            <Link class="launch" href="https://github.com/dtkmn">Find me on GitHub ↗</Link>
           </section>
           <section data-panel="boot" hidden aria-label="Starting the 486">
             <div class="crt-bar">486 BIOS</div>

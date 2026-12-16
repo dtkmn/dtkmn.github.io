@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Link from "@/components/Link.astro";
 import { getFlagshipProjects, getSupportingProjects } from "@/lib/content";
 import { analyticsEvents } from "@/config/analytics";
 
@@ -83,7 +84,7 @@ const projects = [
       <div class="panes">
         <div class="folders inset" data-folders aria-label="Project folders" role="navigation">
           {projects.map(({id, title, open}, index) => (
-            <a href={open} data-project={id} id={`tab-${id}`} class="folder" aria-controls={`preview-${id}`} aria-current={index === 0 ? "true" : undefined}>
+            <Link href={open} data-project={id} id={`tab-${id}`} class="folder" aria-controls={`preview-${id}`} aria-current={index === 0 ? "true" : undefined}>
               <svg viewBox="0 0 24 20" aria-hidden="true">
                 <path fill="#131624" d="M0 1h9v1h2v2h10v14H0z"/>
                 <path fill="#e7a331" d="M1 2h7v1h2v2h10v12H1z"/>
@@ -100,7 +101,7 @@ const projects = [
                 </g>
               </svg>
               <span>{title}</span>
-            </a>
+            </Link>
           ))}
         </div>
         <div class="reader inset">
@@ -128,18 +129,18 @@ const projects = [
                 <h2>{title}</h2>
                 <p>{story}</p>
                 <div class="actions">
-                  <a href={open} class="raised primary"
+                  <Link href={open} class="raised primary"
                     data-goatcounter-click={!extra ? analyticsEvents.projectResource(id, "repository") : undefined}>
                     {action}
                     <svg viewBox="0 0 16 12" aria-hidden="true">
                       <path fill="currentColor" d="M8 0h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2H8v-2h2V8h2V7H0V5h12V4h-2V2H8z"/>
                     </svg>
-                  </a>
+                  </Link>
                   {extra && (
-                    <a class="supplement" href={extra.href}
+                    <Link class="supplement" href={extra.href}
                       data-goatcounter-click={extra.label === "GitHub" ? analyticsEvents.projectResource(id, "repository") : undefined}>
                       {extra.label}
-                    </a>
+                    </Link>
                   )}
                 </div>
               </div>
@@ -184,7 +185,8 @@ const projects = [
         event.preventDefault();
         select(tab);
       });
-      tab.addEventListener("dblclick", () => location.assign(tab.href));
+      const openProject = () => panels[i].querySelector<HTMLAnchorElement>("a.primary")?.click();
+      tab.addEventListener("dblclick", openProject);
       tab.addEventListener("keydown", event => {
         if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
         const next = new Map([
@@ -202,7 +204,7 @@ const projects = [
           select(tab);
         } else if (event.key === "Enter") {
           event.preventDefault();
-          location.assign(tab.href);
+          openProject();
         }
       });
     });

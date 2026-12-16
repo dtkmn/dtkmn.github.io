@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import Leader from "@/components/Leader.astro";
 import type { CollectionEntry } from "astro:content";
 interface Props { projects: CollectionEntry<"projects">[] }
@@ -15,10 +16,10 @@ const descriptions: Record<string, string> = {
 <ul role="list">
   {projects.map(({id, data}) => (
     <li>
-      <a href={data.detailPage ? `/projects/${id}/` : data.repoUrl}>
+      <Link href={data.detailPage ? `/projects/${id}/` : data.repoUrl}>
         <span class="project"><span class="name">{data.title}</span><Leader /></span>
         <p>{descriptions[id] ?? data.summary}</p>
-      </a>
+      </Link>
     </li>
   ))}
 </ul>

@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ProjectProofVisual from "@/components/ProjectProofVisual.astro";
@@ -117,17 +118,15 @@ const jsonLd = {
 
       <div class="project-actions">
         {projectResources.map((resource) => (
-          <a
+          <Link
             class:list={["button", resource.kind === "repository" ? "button--primary" : "button--ghost"]}
             href={resource.href}
-            rel="noreferrer noopener"
-            target="_blank"
             data-goatcounter-click={analyticsEvents.projectResource(slug, resource.kind)}
             data-goatcounter-title={`${title}: ${resource.kind} conversion`}
           >
             <UiIcon name={resource.icon} class="button-icon" />
             <span>{resource.label}</span>
-          </a>
+          </Link>
         ))}
       </div>
     </div>
@@ -144,15 +143,13 @@ const jsonLd = {
         <ul class="project-link-list">
           {references.map((reference) => (
             <li>
-              <a
+              <Link
                 href={reference.href}
-                rel="noreferrer noopener"
-                target="_blank"
                 data-goatcounter-click={analyticsEvents.projectEvidence(slug, reference.type)}
                 data-goatcounter-title={`${title}: ${reference.label} engagement`}
               >
                 {reference.hrefLabel ?? reference.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

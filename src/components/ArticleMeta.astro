@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import { formatDate } from "@/lib/format";
 
 interface Props {
@@ -23,9 +24,9 @@ const isExternalCanonical = Boolean(canonicalUrl && !canonicalUrl.startsWith("ht
   {mediumUrl && (
     <>
       <span class="article-meta-separator">/</span>
-      <a href={mediumUrl} rel="noreferrer noopener" target="_blank">
+      <Link href={mediumUrl}>
         {isExternalCanonical ? "Medium canonical" : "Medium mirror"}
-      </a>
+      </Link>
     </>
   )}
 </div>

@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import PrintBar from "@/components/PrintBar.astro";
 import Pencil from "@/components/Pencil.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -99,7 +100,7 @@ const jsonLd = {
       {kind === "article" && <p class="intro">{summary}</p>}
       {isExternalCanonical && (
         <p class="archive">
-          {archiveNote} <a href={pageCanonical}>Read the original{pageCanonical === mediumUrl && " on Medium"}</a>
+          {archiveNote} <Link href={pageCanonical}>Read the original{pageCanonical === mediumUrl && " on Medium"}</Link>
         </p>
       )}
       {showContents && (
@@ -137,8 +138,8 @@ const jsonLd = {
           {tags.map((tag) => <li><a href={`/tag/${slugifyTag(tag)}/`}>{tag}</a></li>)}
         </ul>
       )}
-      {illustrated && <a href={heroImage}>Original cover</a>}
-      {mediumUrl && mediumUrl !== pageCanonical && <a href={mediumUrl}>Also on Medium</a>}
+      {illustrated && <Link href={heroImage}>Original cover</Link>}
+      {mediumUrl && mediumUrl !== pageCanonical && <Link href={mediumUrl}>Also on Medium</Link>}
       {kind === "note" ? <a href="/notes/">All notes</a> : <a href="/articles/">All writing</a>}
     </footer>
   </article>

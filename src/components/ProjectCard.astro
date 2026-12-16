@@ -1,4 +1,5 @@
 ---
+import Link from "@/components/Link.astro";
 import type { CollectionEntry } from "astro:content";
 import UiIcon from "@/components/UiIcon.astro";
 
@@ -20,11 +21,9 @@ const tierIcon = project.data.tier === "flagship" ? "rocket" : "flask";
 ---
 
 <article class:list={["article-card", "project-card", `article-card--${variant}`]}>
-  <a
+  <Link
     class="article-card-link"
     href={href}
-    rel={external ? "noreferrer noopener" : undefined}
-    target={external ? "_blank" : undefined}
   >
     {variant === "feature" && project.data.heroImage && (
       <figure class="project-card-media">
@@ -39,7 +38,7 @@ const tierIcon = project.data.tier === "flagship" ? "rocket" : "flask";
       <h3>{project.data.title}</h3>
       <p class="article-card-summary">{project.data.summary}</p>
     </div>
-  </a>
+  </Link>
 
   <div class="project-card-footer">
     <div class="project-card-meta">

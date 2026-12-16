@@ -1,10 +1,11 @@
 ---
+import Link from "@/components/Link.astro";
 import { siteConfig } from "@/config/site";
 const links = siteConfig.socialLinks.filter(link => ["GitHub", "RSS"].includes(link.label));
 ---
 <footer>
   {links.map(({label, href, analyticsEvent}) => (
-    <a href={href} data-goatcounter-click={analyticsEvent} data-goatcounter-title={label + " conversion"}>{label}</a>
+    <Link href={href} data-goatcounter-click={analyticsEvent} data-goatcounter-title={label + " conversion"}>{label}</Link>
   ))}
   <a class="privacy" href="/privacy/">Privacy</a>
 </footer>

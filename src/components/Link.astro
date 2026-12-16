@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a">;
+
+const { href, target, rel, ...attributes } = Astro.props;
+const url = href && URL.parse(href.toString(), Astro.url);
+const external = url && (url.protocol === "https:" || url.protocol === "http:")
+  && url.origin !== Astro.url.origin && url.origin !== Astro.site?.origin;
+const relations = external
+  ? [...new Set([...(rel?.split(/\s+/) ?? []), "noopener", "noreferrer"])].join(" ")
+  : rel;
+---
+<a {...attributes} href={href} target={external ? "_blank" : target} rel={relations}><slot /></a>
