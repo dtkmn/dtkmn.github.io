@@ -1,45 +1,16 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { projectFolders } from "@/config/projects";
 import Link from "@/components/Link.astro";
 import { getFlagshipProjects, getSupportingProjects } from "@/lib/content";
 import { analyticsEvents } from "@/config/analytics";
 
 const [main, other] = await Promise.all([getFlagshipProjects(), getSupportingProjects()]);
-const notes: Record<string, { folder: string; story: string }> = {
-  "mcp-zap-server": {
-    folder: "ZAP",
-    story: "I can ask my coding assistant what ZAP found in my app. The interesting question for me is how much it should be allowed to do on my behalf.",
-  },
-  "mcp-gateway-core": {
-    folder: "GATEWAY",
-    story: "Who gets to use which tools? I wrote a Java library so different MCP servers can share the same rules and explain why a request was allowed or denied.",
-  },
-  "rtb-ingress-benchmark": {
-    folder: "RTB",
-    story: "I started with a race between Java and Go. Seven versions of the same service later, I had three different places to stop the clock.",
-  },
-  loopwright: {
-    folder: "LOOP",
-    story: "When an AI changes its answer on the third try, I want to see the first two. Loopwright keeps the drafts, the evidence and the checks in one place.",
-  },
-  "spring-boot-playground": {
-    folder: "SPRING",
-    story: "When I start a Spring service, I can take either of two paths here. One uses MVC and JPA. The other uses WebFlux and R2DBC for reactive work.",
-  },
-  "agent-nexus": {
-    folder: "NEXUS",
-    story: "What does a conversation between software agents look like? This is my experiment in watching them work together in real time.",
-  },
-  astraform: {
-    folder: "ASTRA",
-    story: "If a bank gets faster at answering requests, who ends up waiting longer? I’m building Astraform to find out how a change to an AI system affects the people using it.",
-  },
-};
 const projects = [...main, ...other].map(({ id, data }) => ({
   id,
   title: data.title,
-  folder: notes[id]?.folder ?? id.toUpperCase(),
-  story: notes[id]?.story ?? data.summary,
+  folder: projectFolders[id]?.folder ?? id.toUpperCase(),
+  story: projectFolders[id]?.story ?? data.summary,
   open: data.detailPage ? `/projects/${id}/` : data.repoUrl,
   action: data.detailPage ? "Open project" : "Open on GitHub",
   extra: !data.detailPage ? null : data.websiteUrl

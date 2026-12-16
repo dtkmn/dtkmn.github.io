@@ -1,291 +1,193 @@
 ---
-import UiIcon from "@/components/UiIcon.astro";
-
-type IconName =
-  | "archive"
-  | "book-open"
-  | "check-circle"
-  | "cloud"
-  | "file-text"
-  | "flask"
-  | "gauge"
-  | "github"
-  | "layers"
-  | "rocket"
-  | "server"
-  | "shield"
-  | "spark"
-  | "terminal";
-
-type ProjectKey =
-  | "loopwright"
-  | "mcp-gateway-core"
-  | "mcp-zap-server"
-  | "rtb-ingress-benchmark"
-  | "spring-boot-playground"
-  | "default";
-
 interface Props {
   variant: string;
   title: string;
   stack: string[];
 }
 
-const { variant, title, stack } = Astro.props;
-const projectKey: ProjectKey =
-  variant === "loopwright" ||
-  variant === "mcp-gateway-core" ||
-  variant === "mcp-zap-server" ||
-  variant === "rtb-ingress-benchmark" ||
-  variant === "spring-boot-playground"
-    ? variant
-    : "default";
+interface Diagram {
+  title: string;
+  summary: string;
+  label: string;
+  rows?: [string, string][];
+  sequential?: boolean;
+  notesTitle?: string;
+  notes?: string[];
+}
 
-const visualMeta: Record<ProjectKey, { title: string; summary: string }> = {
+const { variant, title, stack } = Astro.props;
+const diagrams: Record<string, Diagram> = {
   loopwright: {
     title: "Why did the answer change?",
     summary: "Start with the final answer and follow its history back through the checks, earlier drafts and original sources.",
+    label: "Loopwright flight recorder flow",
+    sequential: true,
+    rows: [
+      ["Context", "Route evidence before drafting."],
+      ["Draft", "Keep prompt-facing evidence visible."],
+      ["Verify", "Record checks, retry, or refusal."],
+      ["Report", "Export run reports for review."],
+    ],
+    notes: ["LoopReport", "JSONL export", "review before sharing", "framework-shaped adapters"],
   },
   "mcp-gateway-core": {
     title: "Who decides which tools can run?",
     summary: "The host supplies the tools and the identity. The Java library handles policy decisions, with an optional adapter for Spring.",
+    label: "MCP Gateway Core contract boundary",
+    rows: [
+      ["MCP runtime", "Owns transport, auth provider, and product wiring."],
+      ["Core contracts", "Defines tool identity, authz, policy, audit, and quotas."],
+      ["WebFlux adapter", "Applies governance to HTTP traffic when chosen."],
+      ["Downstream tool", "Keeps scanner behavior and storage outside core."],
+    ],
+    notes: ["JDK-only core", "Optional Spring", "No scanner coupling", "No proxy data plane"],
   },
   "mcp-zap-server": {
     title: "What happens between the question and the report?",
     summary: "The MCP server sits between the assistant and ZAP. It checks permissions and limits before passing a request along.",
+    label: "MCP ZAP Server proof flow",
+    sequential: true,
+    rows: [
+      ["AI agent", "Requests a scan through structured tools."],
+      ["MCP server", "Mediates tool calls and scanner actions."],
+      ["ZAP engine", "Runs the security workflow behind controls."],
+      ["Findings", "Returns structured output for review."],
+    ],
+    notes: ["API key / JWT", "URL validation", "Scan limits", "Docs + demo"],
   },
   "rtb-ingress-benchmark": {
     title: "Where do I stop the clock?",
     summary: "I can stop when the service takes the request, when it queues the message, or when Kafka confirms receipt. Each measures something different.",
+    label: "RTB Ingress Benchmark proof surface",
+    rows: [
+      ["Quarkus JVM", "HTTP / Kafka"],
+      ["Quarkus native", "HTTP / Kafka"],
+      ["Go", "HTTP / Kafka"],
+      ["Rust", "HTTP / Kafka"],
+      ["Spring / Python / Node", "Receiver variants"],
+    ],
+    notesTitle: "Fairness controls",
+    notes: ["Mode isolation", "Load shape", "Resource controls", "Observability"],
   },
   "spring-boot-playground": {
     title: "Two ways to start a service",
     summary: "The two templates share a Java 21 runtime. One uses MVC and JPA, the other uses WebFlux and R2DBC.",
-  },
-  default: {
-    title,
-    summary: "What I used to build it.",
+    label: "Spring Boot Playground proof blueprint",
+    rows: [
+      ["Default lane", "MVC/JPA + Boot 4.1"],
+      ["Advanced lane", "WebFlux/R2DBC + Boot 4.1"],
+      ["Runtime", "Distroless Java 21"],
+      ["Guardrail", "Digest + UID 65532"],
+    ],
   },
 };
 
-const meta = visualMeta[projectKey];
-
-const mcpNodes = [
-  { icon: "spark" as IconName, label: "AI agent", detail: "Requests a scan through structured tools." },
-  { icon: "server" as IconName, label: "MCP server", detail: "Mediates tool calls and scanner actions." },
-  { icon: "shield" as IconName, label: "ZAP engine", detail: "Runs the security workflow behind controls." },
-  { icon: "check-circle" as IconName, label: "Findings", detail: "Returns structured output for review." },
-];
-
-const mcpGuardrails = ["API key / JWT", "URL validation", "Scan limits", "Docs + demo"];
-
-const gatewayCoreNodes = [
-  { icon: "server" as IconName, label: "MCP runtime", detail: "Owns transport, auth provider, and product wiring." },
-  { icon: "layers" as IconName, label: "Core contracts", detail: "Defines tool identity, authz, policy, audit, and quotas." },
-  { icon: "shield" as IconName, label: "WebFlux adapter", detail: "Applies governance to HTTP traffic when chosen." },
-  { icon: "check-circle" as IconName, label: "Downstream tool", detail: "Keeps scanner behavior and storage outside core." },
-];
-
-const gatewayCoreBoundaries = ["JDK-only core", "Optional Spring", "No scanner coupling", "No proxy data plane"];
-
-const runtimeLanes = [
-  { label: "Quarkus JVM", modes: "HTTP / Kafka" },
-  { label: "Quarkus native", modes: "HTTP / Kafka" },
-  { label: "Go", modes: "HTTP / Kafka" },
-  { label: "Rust", modes: "HTTP / Kafka" },
-  { label: "Spring / Python / Node", modes: "Receiver variants" },
-];
-
-const benchmarkControls = ["Mode isolation", "Load shape", "Resource controls", "Observability"];
-
-const starterLayers = [
-  { icon: "server" as IconName, label: "Default lane", detail: "MVC/JPA + Boot 4.1" },
-  { icon: "flask" as IconName, label: "Advanced lane", detail: "WebFlux/R2DBC + Boot 4.1" },
-  { icon: "cloud" as IconName, label: "Runtime", detail: "Distroless Java 21" },
-  { icon: "shield" as IconName, label: "Guardrail", detail: "Digest + UID 65532" },
-];
-
-const loopwrightNodes = [
-  { icon: "layers" as IconName, label: "Context", detail: "Route evidence before drafting." },
-  { icon: "file-text" as IconName, label: "Draft", detail: "Keep prompt-facing evidence visible." },
-  { icon: "check-circle" as IconName, label: "Verify", detail: "Record checks, retry, or refusal." },
-  { icon: "archive" as IconName, label: "Report", detail: "Export run reports for review." },
-];
-
-const loopwrightGuardrails = ["LoopReport", "JSONL export", "review before sharing", "framework-shaped adapters"];
+const diagram: Diagram = Object.hasOwn(diagrams, variant) ? diagrams[variant] : {
+  title,
+  summary: "What I used to build it.",
+  label: `${title} stack preview`,
+  notes: stack.slice(0, 6),
+};
 ---
 
-<figure class:list={["project-proof-visual", `project-proof-visual--${projectKey}`]}>
+<figure>
   <figcaption>
-    <p class="project-proof-visual-title">{meta.title}</p>
-    <p class="project-proof-visual-summary">{meta.summary}</p>
+    <p class="caption-title">{diagram.title}</p>
+    <p>{diagram.summary}</p>
   </figcaption>
-
-  {projectKey === "mcp-zap-server" && (
-    <div class="proof-flow proof-flow--mcp" aria-label="MCP ZAP Server proof flow">
-      <div class="proof-flow-nodes">
-        {mcpNodes.map((node) => (
-          <div class="proof-flow-node">
-            <span class="proof-flow-node-icon">
-              <UiIcon name={node.icon} />
-            </span>
-            <span class="proof-flow-node-copy">
-              <strong>{node.label}</strong>
-              <span>{node.detail}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div class="proof-guardrails">
-        {mcpGuardrails.map((guardrail) => (
-          <span>{guardrail}</span>
-        ))}
-      </div>
-    </div>
-  )}
-
-  {projectKey === "loopwright" && (
-    <div class="proof-flow proof-flow--loopwright" aria-label="Loopwright flight recorder flow">
-      <div class="proof-flow-nodes">
-        {loopwrightNodes.map((node) => (
-          <div class="proof-flow-node">
-            <span class="proof-flow-node-icon">
-              <UiIcon name={node.icon} />
-            </span>
-            <span class="proof-flow-node-copy">
-              <strong>{node.label}</strong>
-              <span>{node.detail}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div class="proof-guardrails">
-        {loopwrightGuardrails.map((guardrail) => (
-          <span>{guardrail}</span>
-        ))}
-      </div>
-    </div>
-  )}
-
-  {projectKey === "mcp-gateway-core" && (
-    <div class="proof-flow proof-flow--gateway-core" aria-label="MCP Gateway Core contract boundary">
-      <div class="proof-flow-nodes">
-        {gatewayCoreNodes.map((node) => (
-          <div class="proof-flow-node">
-            <span class="proof-flow-node-icon">
-              <UiIcon name={node.icon} />
-            </span>
-            <span class="proof-flow-node-copy">
-              <strong>{node.label}</strong>
-              <span>{node.detail}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <div class="proof-guardrails">
-        {gatewayCoreBoundaries.map((boundary) => (
-          <span>{boundary}</span>
-        ))}
-      </div>
-    </div>
-  )}
-
-  {projectKey === "rtb-ingress-benchmark" && (
-    <div class="benchmark-board" aria-label="RTB Ingress Benchmark proof surface">
-      <div class="benchmark-lanes">
-        {runtimeLanes.map((lane) => (
-          <div class="benchmark-lane">
-            <span>{lane.label}</span>
-            <strong>{lane.modes}</strong>
-          </div>
-        ))}
-      </div>
-      <div class="benchmark-controls">
-        <p>Fairness controls</p>
-        {benchmarkControls.map((control) => (
-          <span>{control}</span>
-        ))}
-      </div>
-    </div>
-  )}
-
-  {projectKey === "spring-boot-playground" && (
-    <div class="starter-blueprint" aria-label="Spring Boot Playground proof blueprint">
-      {starterLayers.map((layer) => (
-        <div class="starter-layer">
-          <span class="starter-layer-icon">
-            <UiIcon name={layer.icon} />
-          </span>
-          <span>
-            <strong>{layer.label}</strong>
-            <em>{layer.detail}</em>
-          </span>
+  {diagram.rows && (
+    <dl class:list={{ sequence: diagram.sequential }} aria-label={diagram.label}>
+      {diagram.rows.map(([label, detail]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{detail}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   )}
-
-  {projectKey === "default" && (
-    <div class="proof-stack-preview" aria-label={`${title} stack preview`}>
-      {stack.slice(0, 6).map((item) => (
-        <span>{item}</span>
-      ))}
+  {diagram.notes && diagram.notes.length > 0 && (
+    <div class="notes">
+      {diagram.notesTitle && <strong>{diagram.notesTitle}</strong>}
+      <ul aria-label={diagram.rows ? diagram.notesTitle : diagram.label}>
+        {diagram.notes.map((note) => <li>{note}</li>)}
+      </ul>
     </div>
   )}
 </figure>
 
 <style>
-  .project-proof-visual {
-    min-height: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    padding: 0 0 1.75rem;
-    border-bottom: 1px solid var(--border);
+  figure {
+    margin: 0;
+    padding-block: clamp(1.65rem, 4cqi, 2.2rem);
+    background: var(--rule);
+    color: var(--ink-strong);
+    overflow-wrap: anywhere;
   }
-
-  .project-proof-visual::before { display: none; }
-
-  .project-proof-visual-title {
-    max-width: 100%;
-    font-size: 2rem;
-    line-height: 1.1;
+  p, dl, dd, ul { margin: 0; }
+  figcaption { text-wrap: pretty; }
+  .caption-title {
+    margin-bottom: .32em;
+    font: 700 clamp(1.7rem, 3.9cqi, 2.16rem)/1.12 var(--serif);
+    letter-spacing: -.025em;
+    text-wrap: balance;
   }
-
-  .proof-flow-node {
-    min-height: 0;
+  dl {
+    display: grid;
+    grid-template-columns: fit-content(46%) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    margin-top: 1em;
+    font-size: clamp(1rem, 1.95cqi, 1.08rem);
+    line-height: 1.45;
   }
-
-  @media (max-width: 960px) {
-    .proof-flow-nodes {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    .proof-flow-node {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      padding: 0.75rem;
-    }
-
-    .proof-flow-node:not(:last-child)::after {
-      display: block;
-      top: auto;
-      right: auto;
-      bottom: -0.75rem;
-      left: calc(50% - 0.25rem);
-      transform: rotate(135deg);
-    }
+  dl div {
+    --inset-y: .28em;
+    --marker-y: calc(var(--inset-y) + .725em);
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding-block: var(--inset-y);
+    break-inside: avoid;
   }
-
-  @media (max-width: 720px) {
-    .project-proof-visual-title {
-      font-size: 1.75rem;
-    }
-
-    .project-proof-visual-summary {
-      line-height: 1.5;
-    }
+  dt {
+    padding-left: 1.3rem;
+    color: var(--green);
+    font: 600 .94em/1.55 var(--mono);
+  }
+  dl div::before {
+    content: "";
+    position: absolute;
+    top: var(--marker-y);
+    left: 0;
+    transform: translateY(-50%);
+    border: 4px solid var(--green);
+  }
+  .sequence div:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: var(--marker-y) auto calc(-1 * var(--marker-y)) 3px;
+    border-left: 2px dotted var(--green);
+  }
+  .notes {
+    margin-top: 1rem;
+    padding-top: .8rem;
+    border-top: 1px dashed var(--green);
+    font: 500 .9rem/1.5 var(--mono);
+    color: var(--green);
+  }
+  .notes strong {
+    display: block;
+    margin-bottom: .35em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35em 1.7em;
+    list-style: square;
+    padding-left: 1.1em;
+  }
+  @container (max-width: 35rem) {
+    dl div { display: block; --inset-y: .4em; }
+    dd { margin-left: 1.3rem; }
   }
 </style>
