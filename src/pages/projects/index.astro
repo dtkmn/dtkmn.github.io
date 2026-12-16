@@ -30,27 +30,22 @@ const notes: Record<string, { folder: string; story: string }> = {
     folder: "NEXUS",
     story: "What does a conversation between software agents look like? This is my experiment in watching them work together in real time.",
   },
-};
-const projects = [
-  ...[...main, ...other].map(({ id, data }) => ({
-    id,
-    title: data.title,
-    folder: notes[id]?.folder ?? id.toUpperCase(),
-    story: notes[id]?.story ?? data.summary,
-    open: data.detailPage ? `/projects/${id}/` : data.repoUrl,
-    action: data.detailPage ? "Open project" : "Open on GitHub",
-    extra: data.detailPage ? { label: "GitHub", href: data.repoUrl } : null,
-  })),
-  {
-    id: "astraform",
-    title: "Astraform",
+  astraform: {
     folder: "ASTRA",
     story: "If a bank gets faster at answering requests, who ends up waiting longer? I’m building Astraform to find out how a change to an AI system affects the people using it.",
-    open: "https://astraform.ai/",
-    action: "Visit Astraform",
-    extra: { label: "Read the story", href: "/posts/simulate-customer-outcomes-before-shipping-ai-agents/" },
   },
-];
+};
+const projects = [...main, ...other].map(({ id, data }) => ({
+  id,
+  title: data.title,
+  folder: notes[id]?.folder ?? id.toUpperCase(),
+  story: notes[id]?.story ?? data.summary,
+  open: data.detailPage ? `/projects/${id}/` : data.repoUrl,
+  action: data.detailPage ? "Open project" : "Open on GitHub",
+  extra: !data.detailPage ? null : data.websiteUrl
+    ? { label: `Visit ${data.title}`, href: data.websiteUrl, kind: "website" as const }
+    : { label: "GitHub", href: data.repoUrl, kind: "repository" as const },
+}));
 ---
 <BaseLayout title="Projects" description="Things I’ve built, what got me started, and where to find the code.">
   <div class="desktop">
@@ -138,7 +133,7 @@ const projects = [
                   </Link>
                   {extra && (
                     <Link class="supplement" href={extra.href}
-                      data-goatcounter-click={extra.label === "GitHub" ? analyticsEvents.projectResource(id, "repository") : undefined}>
+                      data-goatcounter-click={analyticsEvents.projectResource(id, extra.kind)}>
                       {extra.label}
                     </Link>
                   )}

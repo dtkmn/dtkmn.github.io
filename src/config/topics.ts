@@ -69,7 +69,7 @@ export const topicHubs = [
       "mcp-the-usb-c-of-ai-integrations",
       "why-local-llms-matter-in-2025",
     ],
-    projectSlugs: ["mcp-zap-server", "mcp-gateway-core", "loopwright"],
+    projectSlugs: ["astraform", "mcp-zap-server", "mcp-gateway-core", "loopwright"],
   },
   {
     slug: "backend-performance",

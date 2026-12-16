@@ -1,4 +1,4 @@
-export type ProjectResourceKind = "repository" | "documentation" | "demo";
+export type ProjectResourceKind = "repository" | "website" | "documentation" | "demo";
 
 export const analyticsEvents = {
   profile: {

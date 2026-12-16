@@ -36,7 +36,7 @@ const {
 const isTopic = /^\/topics(?:\/|$)/.test(Astro.url.pathname);
 const printed = isTopic || Astro.url.pathname === "/articles/" ||
   Astro.url.pathname.startsWith("/posts/") || Astro.url.pathname === "/about/";
-const pageTitle = title ? `${title} | ${siteConfig.siteTitle}` : `${siteConfig.siteTitle} | ${siteConfig.tagline}`;
+const pageTitle = title ? `${title} | ${siteConfig.siteTitle}` : `${siteConfig.siteTitle} — ${siteConfig.tagline}`;
 const pageCanonical = normalizeCanonicalUrl(canonical);
 const socialImage = image
   ? image.startsWith("http")

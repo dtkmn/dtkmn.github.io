@@ -22,11 +22,13 @@ const relatedArticles = await getArticlesBySlugs(project.data.relatedPosts);
 <ProjectLayout
   slug={project.id}
   title={project.data.title}
+  pageTitle={project.data.pageTitle}
   summary={project.data.summary}
   date={project.data.date}
   updated={project.data.updated}
   status={project.data.status}
   repoUrl={project.data.repoUrl}
+  websiteUrl={project.data.websiteUrl}
   docsUrl={project.data.docsUrl}
   demoUrl={project.data.demoUrl}
   heroImage={project.data.heroImage}

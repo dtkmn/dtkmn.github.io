@@ -11,7 +11,7 @@ export const siteConfig = {
   siteTitle: "Daniel Tse",
   siteDescription:
     "Case studies, benchmarks, and essays on AI systems, JVM backend engineering, integration protocols, and cloud delivery.",
-  tagline: "AI systems, JVM benchmarks, and cloud delivery.",
+  tagline: "AI Agents, MCP & The 486 Room",
   author: {
     name: "Daniel Tse",
     role: "Principal Engineer",

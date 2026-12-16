@@ -33,6 +33,7 @@ const projects = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
   schema: z.object({
     title: z.string(),
+    pageTitle: z.string().optional(),
     summary: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
@@ -42,7 +43,8 @@ const projects = defineCollection({
     tier: z.enum(["flagship", "supporting"]).default("flagship"),
     status: z.enum(["active", "maintained", "experimental"]).default("active"),
     order: z.number().int().default(0),
-    repoUrl: z.url(),
+    repoUrl: z.url().optional(),
+    websiteUrl: z.url().optional(),
     docsUrl: z.url().optional(),
     demoUrl: z.url().optional(),
     heroImage: z.string().optional(),
@@ -101,6 +103,8 @@ const projects = defineCollection({
         }),
       )
       .default([]),
+  }).refine(data => data.repoUrl || (data.detailPage && data.websiteUrl), {
+    message: "A project needs a repository URL or a detail page with a website URL.",
   }),
 });
 

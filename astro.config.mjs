@@ -62,14 +62,25 @@ function externalCanonicalPostUrls() {
 }
 
 const excludedSitemapUrls = new Set([...redirectOnlyUrls, ...externalCanonicalPostUrls()]);
+let hasPublishedNotes = false;
 
 export default defineConfig({
   site,
   integrations: [
     mdx(),
+    {
+      name: "notes-sitemap",
+      hooks: {
+        "astro:build:done"({ assets }) {
+          // Check the note pages Astro actually built before the sitemap runs.
+          hasPublishedNotes = Boolean(assets.get("/notes/[slug]")?.length);
+        },
+      },
+    },
     sitemap({
       filter(page) {
         const { pathname } = new URL(page);
+        if (pathname === "/notes/") return hasPublishedNotes;
         return !excludedSitemapUrls.has(page) && !pathname.startsWith("/tag/");
       },
     }),

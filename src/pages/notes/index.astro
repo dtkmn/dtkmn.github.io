@@ -6,7 +6,11 @@ import { getPublishedNotes } from "@/lib/content";
 const notes = await getPublishedNotes();
 ---
 
-<BaseLayout title="Notes" description="Short notes by Daniel Tse.">
+<BaseLayout
+  title="Notes"
+  description="Short notes by Daniel Tse."
+  robots={notes.length ? undefined : "noindex,follow"}
+>
   <section class="page-intro">
     <header>
       <h1 class="title">Notes</h1>

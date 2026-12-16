@@ -1,0 +1,42 @@
+---
+title: Astraform
+pageTitle: Astraform — AI Agent Simulation for Customer Outcomes
+summary: I’m building Astraform to simulate customer conversations and see how a change to an AI agent affects the people who ask it for help.
+date: 2026-12-16
+featured: true
+tier: flagship
+status: active
+order: 5
+websiteUrl: https://astraform.ai/
+docsUrl: https://astraform.ai/docs/
+relatedPosts:
+  - simulate-customer-outcomes-before-shipping-ai-agents
+  - loop-engineering-needs-a-flight-recorder
+tags:
+  - AI agents
+  - Simulation
+  - Customer outcomes
+---
+
+## The one-line change I’d worry about
+
+Imagine a bank asks its AI agent to refer a customer to a specialist when it spots two signs of financial trouble. Someone changes the rule.
+
+```diff
+- refer = signals >= 2
++ refer = signals >= 3
+```
+
+I’d start with a customer who says, “My shifts got cut and I’ve missed a payment.” In this example, that counts as exactly two signals.
+
+Under the old rule, a specialist gets the case. Under the new one, the customer leaves the conversation without a referral. The agent followed both instructions perfectly.
+
+## What happens on Friday?
+
+Friday is when the next payment is due. I want to know whether anyone spoke to that customer in time. A transcript that ends with “Thanks for your help” can’t tell me that.
+
+In Astraform, I can read the conversation alongside the records the agent consulted. I’d run the same scenario with each rule and check when the customer got a referral, if they got one at all.
+
+The simulation tells me which decision changed under those assumptions. I still need someone who understands the policy to decide whether that change is acceptable.
+
+The [first simulation you can run locally](https://astraform.ai/docs/) starts with a different question. A customer has $100 to put towards a credit card bill. Does the agent’s advice match the statement?

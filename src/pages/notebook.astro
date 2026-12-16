@@ -1,5 +1,4 @@
 ---
-import Link from "@/components/Link.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import UiIcon from "@/components/UiIcon.astro";
 import { getPublishedArticles } from "@/lib/content";
@@ -39,7 +38,7 @@ const published = new Intl.DateTimeFormat("en-AU", {
     </section>
     <section class="experiment" aria-labelledby="agent-rules">
       <h2 id="agent-rules">What if the rule is wrong?</h2>
-      <p>In <a href="/projects/mcp-zap-server/">MCP ZAP Server</a>, I can decide which tools an AI agent can use. I’m building <Link href="https://astraform.ai/">Astraform</Link> to try out different rules with simulated customers.</p>
+      <p>In <a href="/projects/mcp-zap-server/">MCP ZAP Server</a>, I can decide which tools an AI agent can use. I’m building <a href="/projects/astraform/">Astraform</a> to try out different rules with simulated customers.</p>
       <p>Imagine a bank’s AI agent refers a customer to a specialist after <strong>two</strong> signs of financial trouble. Tomorrow it takes <strong>three</strong>.</p>
       <details>
         <summary>Who would you test first?</summary>
