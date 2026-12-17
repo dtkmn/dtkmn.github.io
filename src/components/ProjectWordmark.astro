@@ -8,7 +8,7 @@ const lines = [
   ["MCP ZAP", "SERVER"],
   ["MCP GATEWAY", "CORE"],
   ["RTB INGRESS", "BENCHMARK"],
-  ["SPRING BOOT", "PLAYGROUND"],
+  ["JAVA", "SEEDWORKS"],
 ].find(parts => parts.join(" ") === title.toUpperCase());
 
 // Nine-pixel capitals, with one blank column added between letters below.
@@ -22,6 +22,7 @@ const glyphs: Record<string, [width: number, path: string]> = {
   G: [8, "M1 0h6v1h1v2H6V2H3v5h2V6H4V4h4v4H7v1H1V8H0V1h1z"],
   H: [8, "M0 0h3v3h2V0h3v9H5V5H3v4H0z"],
   I: [5, "M0 0h5v2H4v5h1v2H0V7h1V2H0z"],
+  J: [8, "M2 0h6v7H7v1H6v1H1V8H0V5h3v2h2V2H2z"],
   K: [8, "M0 0h3v3h1V2h1V0h3v2H7v1H6v1H5v1h1v1h1v1h1v2H5V7H4V6H3v3H0z"],
   L: [6, "M0 0h3v7h3v2H0z"],
   M: [9, "M0 9V0h2v1h1v1h1v1h1V2h1V1h1V0h2v9H6V5H5v1H4V5H3v4z"],

@@ -6,7 +6,13 @@ import { readdirSync, readFileSync } from "node:fs";
 const site = "https://danieltse.org";
 const siteOrigin = new URL(site).origin;
 const articleContentDir = new URL("./src/content/articles/", import.meta.url);
-const redirectOnlyUrls = new Set([new URL("/projects/quarkus-adtech-demo/", site).href]);
+const redirects = {
+  "/projects/spring-boot-playground": "/projects/java-seedworks/",
+};
+const redirectOnlyUrls = new Set([
+  new URL("/projects/quarkus-adtech-demo/", site).href,
+  ...Object.keys(redirects).map((path) => new URL(path + "/", site).href),
+]);
 
 function frontmatterValue(frontmatter, field) {
   return frontmatter
@@ -66,6 +72,7 @@ let hasPublishedNotes = false;
 
 export default defineConfig({
   site,
+  redirects,
   integrations: [
     mdx(),
     {

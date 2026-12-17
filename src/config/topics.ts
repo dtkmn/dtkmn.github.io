@@ -108,7 +108,7 @@ export const topicHubs = [
       "what-microservice-benchmarks-actually-measure-in-2026",
       "java-strikes-back-benchmarking-quarkus-native-vs-go-for-high-throughput-adtech",
     ],
-    projectSlugs: ["mcp-gateway-core", "rtb-ingress-benchmark", "spring-boot-playground"],
+    projectSlugs: ["mcp-gateway-core", "rtb-ingress-benchmark", "java-seedworks"],
   },
   {
     slug: "cloud-delivery",
@@ -147,7 +147,7 @@ export const topicHubs = [
       "demos-are-cheap-production-mcp-is-expensive",
       "what-microservice-benchmarks-actually-measure-in-2026",
     ],
-    projectSlugs: ["mcp-zap-server", "rtb-ingress-benchmark", "spring-boot-playground"],
+    projectSlugs: ["mcp-zap-server", "rtb-ingress-benchmark", "java-seedworks"],
   },
 ] as const satisfies readonly TopicHub[];
 

@@ -1,7 +1,8 @@
 ---
 title: Loopwright
-summary: "Flight recorder for AI answer loops: evidence routing, verification, retries, refusals, durable local run reports, JSONL inspection, evals, and trace exports."
+summary: I built Loopwright to see why an AI changed its answer. It records the drafts, the evidence and the checks behind each attempt.
 date: 2026-07-08
+updated: 2026-12-17
 draft: false
 featured: false
 detailPage: true
@@ -110,10 +111,9 @@ required answer/evidence provenance can be quarantined from public inspection; t
 Local JSONL export writes raw loop reports for offline inspection through `src.loop_replay inspect`.
 The inspector does not need a model or the app database. Semantic diff remains planned.
 
-Raw reports can contain prompts, retrieved excerpts, draft outputs, and final answers. The public
-projection minimizes fields, but it is not authentication or a general secret-removal mechanism.
-Even public exports may contain sensitive answers and provenance, so review an artifact before
-sharing it.
+Local reports can contain prompts, retrieved excerpts, drafts and final answers. The public
+report leaves out prompts and raw excerpts. It can still contain sensitive answers and details
+about their sources, so review the file before sharing it.
 
 ## Framework exports and maintenance
 

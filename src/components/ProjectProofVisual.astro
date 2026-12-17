@@ -19,12 +19,12 @@ const { variant, title, stack } = Astro.props;
 const diagrams: Record<string, Diagram> = {
   loopwright: {
     title: "Why did the answer change?",
-    summary: "Start with the final answer and follow its history back through the checks, earlier drafts and original sources.",
+    summary: "I can reopen a run to see which checks it passed. The local JSONL file lets me compare earlier drafts with the evidence the model saw.",
     label: "Loopwright flight recorder flow",
     sequential: true,
     rows: [
       ["Context", "Route evidence before drafting."],
-      ["Draft", "Keep prompt-facing evidence visible."],
+      ["Draft", "Record which evidence went into the prompt."],
       ["Verify", "Record checks, retry, or refusal."],
       ["Report", "Export run reports for review."],
     ],
@@ -60,22 +60,21 @@ const diagrams: Record<string, Diagram> = {
     summary: "I can stop when the service takes the request, when it queues the message, or when Kafka confirms receipt. Each measures something different.",
     label: "RTB Ingress Benchmark proof surface",
     rows: [
-      ["Quarkus JVM", "HTTP / Kafka"],
-      ["Quarkus native", "HTTP / Kafka"],
-      ["Go", "HTTP / Kafka"],
-      ["Rust", "HTTP / Kafka"],
-      ["Spring / Python / Node", "Receiver variants"],
+      ["Quarkus", "JVM and native image"],
+      ["Spring", "WebFlux and MVC with virtual threads"],
+      ["Go and Rust", "Gin and Actix Web"],
+      ["Python and Node.js", "FastAPI and Fastify"],
     ],
     notesTitle: "Fairness controls",
     notes: ["Mode isolation", "Load shape", "Resource controls", "Observability"],
   },
-  "spring-boot-playground": {
+  "java-seedworks": {
     title: "Two ways to start a service",
     summary: "The two templates share a Java 21 runtime. One uses MVC and JPA, the other uses WebFlux and R2DBC.",
-    label: "Spring Boot Playground proof blueprint",
+    label: "Java Seedworks API templates",
     rows: [
-      ["Default lane", "MVC/JPA + Boot 4.1"],
-      ["Advanced lane", "WebFlux/R2DBC + Boot 4.1"],
+      ["Default API", "Spring MVC and JPA"],
+      ["Reactive API", "Spring WebFlux and R2DBC"],
       ["Runtime", "Distroless Java 21"],
       ["Guardrail", "Digest + UID 65532"],
     ],

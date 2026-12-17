@@ -1,0 +1,86 @@
+---
+title: Java Seedworks
+summary: I use Java Seedworks to start a Spring Boot service with PostgreSQL, tests and containers in place. I can choose MVC with JPA or WebFlux with R2DBC.
+date: 2023-11-11
+updated: 2026-12-17
+draft: false
+featured: true
+detailPage: true
+tier: flagship
+status: maintained
+order: 4
+repoUrl: https://github.com/dtkmn/java-seedworks
+docsUrl: https://github.com/dtkmn/java-seedworks/blob/main/docs/releases/version-policy.md
+heroImage: /images/projects/spring-boot-playground-hero.svg
+tags:
+  - Spring Boot
+  - Platform engineering
+  - Service templates
+  - Kubernetes
+  - JVM
+stack:
+  - Java 21
+  - Spring Boot 4.1.x
+  - Distroless Java 21
+  - PostgreSQL
+  - Flyway
+  - Docker Compose
+  - Helm
+audience:
+  - Platform teams evaluating a Spring service starter through controlled pilots
+  - JVM teams choosing between a blocking default and a justified reactive path
+  - Maintainers who want build, container, CI, and Helm defaults in the generated service
+proofPoints:
+  - Both API templates use Java 21 and the Spring Boot 4.1 line.
+  - MVC with JPA is the default. WebFlux with R2DBC supports reactive APIs.
+  - Both templates pin the distroless Java runtime by digest and run as a non-root user.
+evidenceStats:
+  - label: API templates
+    value: "2"
+    detail: Choose MVC with JPA or WebFlux with R2DBC.
+    icon: layers
+  - label: Java baseline
+    value: Java 21
+    detail: Both templates use the same Java toolchain and container runtime.
+    icon: terminal
+  - label: Runtime image
+    value: Pinned
+    detail: The distroless Java 21 image on Debian 13 runs as a non-root user.
+    icon: shield
+evidenceAssets:
+  - type: template
+    label: Service templates
+    title: Compare the two API templates
+    detail: Review the code and build files for each service.
+    href: https://github.com/dtkmn/java-seedworks/tree/main/variants
+    hrefLabel: Compare the templates
+  - type: governance
+    label: Version policy
+    title: Java and Spring Boot versions
+    detail: Check the toolchain, runtime image and framework versions used on the main branch.
+    href: https://github.com/dtkmn/java-seedworks/blob/main/docs/releases/version-policy.md
+    hrefLabel: Read the version policy
+---
+
+## What’s in a new service?
+
+I used to call this project Spring Boot Playground. The parts I kept reaching for became
+Java Seedworks. Both API templates include PostgreSQL, Flyway migrations, tests, Docker Compose
+and a Helm chart. Kafka, Kafka Streams and WebSocket examples live separately.
+
+I start with `mvc-jpa` for a typical request and response. If the application needs non-blocking
+I/O all the way to the database, I can choose `webflux-r2dbc` and use Reactor instead.
+
+## Which version am I starting from?
+
+The [v1.0.0 release](https://github.com/dtkmn/java-seedworks/releases/tag/v1.0.0) shipped with
+Spring Boot 4.1.1. The [version policy on main](https://github.com/dtkmn/java-seedworks/blob/main/docs/releases/version-policy.md)
+specifies Spring Boot 4.1.3. Both use Java 21.
+
+The templates pin a distroless Java 21 image by digest and run as a non-root user. The image
+has no shell or package manager.
+
+## What about AI?
+
+On `main`, the MVC/JPA template has an experimental option for an order support workflow.
+It runs on the host or in local Docker Compose. The Helm charts are for the API templates.

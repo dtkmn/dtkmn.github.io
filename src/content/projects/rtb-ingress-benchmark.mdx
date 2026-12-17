@@ -1,7 +1,8 @@
 ---
 title: RTB Ingress Benchmark
-summary: An RTB ingress benchmark comparing Quarkus JVM/native, Go, Rust, Python, Spring, and Node across HTTP-only and Kafka-backed AdTech workloads.
+summary: I built eight versions of a service that handles bid requests. I wanted to see how the results change when each request has to reach Kafka.
 date: 2025-11-10
+updated: 2026-12-17
 draft: false
 featured: true
 detailPage: true
@@ -9,6 +10,7 @@ tier: flagship
 status: active
 order: 2
 repoUrl: https://github.com/dtkmn/rtb-ingress-benchmark
+websiteUrl: https://danieltse.org/rtb-ingress-benchmark/
 heroImage: /images/projects/rtb-ingress-benchmark-hero.svg
 relatedPosts:
   - what-microservice-benchmarks-actually-measure-in-2026
@@ -35,9 +37,9 @@ proofPoints:
   - Includes Quarkus JVM/native, Go, Rust, Python, Spring, and Node receiver variants in one harness.
   - Ships observability, deployment assets, and repeatable load-test automation alongside the code.
 evidenceStats:
-  - label: Runtime groups
-    value: "6"
-    detail: Quarkus JVM/native, Go, Rust, Python, Spring, and Node are represented in one harness.
+  - label: Receivers
+    value: "8"
+    detail: Two Quarkus receivers, two Spring receivers and one each for Go, Rust, Python and Node.js.
     icon: layers
   - label: Benchmark modes
     value: "3"
@@ -78,17 +80,20 @@ evidenceAssets:
 
 ## What it is
 
-An RTB bid-receiver harness compares Quarkus JVM/native, Go, Rust, Python, Spring, and Node under
-bursty workloads where latency matters. It separates receiver cost from end-to-end delivery bottlenecks.
+The receivers handle the same real-time bidding (RTB) requests. Quarkus runs on the JVM or
+as a native image. The Spring implementations use WebFlux or MVC with virtual threads.
+Go, Rust, Python and Node.js each have one receiver.
 
 ## Workload and controls
 
-`http-only` isolates receiver handling; `enqueue` and `confirm` measure different Kafka delivery paths.
-Workload shape, resource controls, and mode must be comparable before interpreting a runtime result.
-The repository includes side-by-side receivers, load-test automation, observability, and Helm deployment assets.
+In `http-only`, the receiver handles the request without Kafka. In `enqueue`, it queues
+the message. In `confirm`, it waits for Kafka to acknowledge it.
+
+The published `http-only` and `enqueue` comparisons use the same resource limits across all eight
+receivers. The `strict-1` comparison for `confirm` uses one HTTP lane, one producer lane and one
+Kafka partition. It leaves out Spring MVC with virtual threads, so that table has seven rows.
 
 ## Reading the results
 
-The original Quarkus native versus Go article is a historical snapshot. The newer benchmark essay
-explains the broader harness and bottleneck separation. A result needs its mode and controls attached;
-one throughput chart does not establish a general runtime winner.
+My original Quarkus native versus Go article captures an earlier experiment. When I read a result
+now, I check where the clock stopped and how much CPU the receiver had before I compare throughput.

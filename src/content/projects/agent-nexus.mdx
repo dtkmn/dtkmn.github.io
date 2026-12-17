@@ -1,7 +1,8 @@
 ---
 title: Agent Nexus
-summary: An experimental multi-agent orchestration project with real-time visualization.
+summary: A graph showing which agents can delegate work to each other.
 date: 2025-11-21
+updated: 2026-12-17
 draft: false
 featured: false
 detailPage: false
@@ -17,6 +18,8 @@ stack:
   - Java 21
   - Quarkus
   - LangChain4j
+  - D3.js
 ---
 
-Agent Nexus explores multi-agent orchestration and real-time visualization with Quarkus and LangChain4j.
+Agent Nexus uses Quarkus and LangChain4j to coordinate agents. The D3.js graph shows their
+delegation relationships and can refresh every five seconds.

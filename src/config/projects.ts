@@ -9,6 +9,7 @@ interface ProjectFolder {
   folder: string;
   story: string;
   subtitle?: string;
+  websiteLabel?: string;
   illustration?: ImageMetadata;
 }
 
@@ -28,8 +29,9 @@ export const projectFolders: Record<string, ProjectFolder> = {
   "rtb-ingress-benchmark": {
     folder: "RTB",
     subtitle: "HTTP & Kafka Performance",
+    websiteLabel: "View results",
     illustration: stopwatch,
-    story: "I started with a race between Java and Go. Seven versions of the same service later, I had three different places to stop the clock.",
+    story: "I started with a race between Java and Go. Now I have eight ways to handle a bid request and three places to stop the clock.",
   },
   loopwright: {
     folder: "LOOP",
@@ -37,15 +39,15 @@ export const projectFolders: Record<string, ProjectFolder> = {
     illustration: recorder,
     story: "When an AI changes its answer on the third try, I want to see the first two. Loopwright keeps the drafts, the evidence and the checks in one place.",
   },
-  "spring-boot-playground": {
-    folder: "SPRING",
-    subtitle: "Java Service Templates",
+  "java-seedworks": {
+    folder: "JAVA",
+    subtitle: "Spring Boot Starters",
     illustration: coffee,
-    story: "When I start a Spring service, I can take either of two paths here. One uses MVC and JPA. The other uses WebFlux and R2DBC for reactive work.",
+    story: "I got tired of setting up the same database, tests and containers for every Spring service. Java Seedworks gives me a starting point for the next one.",
   },
   "agent-nexus": {
     folder: "NEXUS",
-    story: "What does a conversation between software agents look like? This is my experiment in watching them work together in real time.",
+    story: "When one agent needs help, who can it ask? I built a graph to see which agents can hand work to each other.",
   },
   astraform: {
     folder: "ASTRA",

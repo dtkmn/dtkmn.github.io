@@ -70,7 +70,7 @@ const projectResources: {
   href: string;
 }[] = [];
 if (repoUrl) projectResources.push({ kind: "repository", label: "Repository", href: repoUrl });
-if (websiteUrl) projectResources.push({ kind: "website", label: `Visit ${title}`, href: websiteUrl });
+if (websiteUrl) projectResources.push({ kind: "website", label: project?.websiteLabel ?? `Visit ${title}`, href: websiteUrl });
 if (docsUrl) projectResources.push({ kind: "documentation", label: "Documentation", href: docsUrl });
 if (demoUrl) projectResources.push({ kind: "demo", label: "Demo", href: demoUrl });
 const shownUrls = new Set([...projectResources.map((resource) => resource.href), ...bodyReferenceUrls]);
