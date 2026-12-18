@@ -31,7 +31,7 @@ export const projectFolders: Record<string, ProjectFolder> = {
     subtitle: "HTTP & Kafka Performance",
     websiteLabel: "View results",
     illustration: stopwatch,
-    story: "I started with a race between Java and Go. Now I have eight ways to handle a bid request and three places to stop the clock.",
+    story: "I started with a race between Java and Go. Now I test how seven receivers recover after bid traffic jumps by 50% on AWS.",
   },
   loopwright: {
     folder: "LOOP",

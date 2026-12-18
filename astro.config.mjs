@@ -85,6 +85,11 @@ export default defineConfig({
       },
     },
     sitemap({
+      customPages: [
+        new URL("/rtb-ingress-benchmark/", site).href,
+        new URL("/rtb-ingress-benchmark/history/", site).href,
+        new URL("/rtb-ingress-benchmark/methodology/", site).href,
+      ],
       filter(page) {
         const { pathname } = new URL(page);
         if (pathname === "/notes/") return hasPublishedNotes;

@@ -1,8 +1,8 @@
 ---
 title: RTB Ingress Benchmark
-summary: I built eight versions of a service that handles bid requests. I wanted to see how the results change when each request has to reach Kafka.
+summary: I tested seven real-time bidding receivers on AWS to see how a 50% traffic surge affects response times when every bid has to reach Kafka.
 date: 2025-11-10
-updated: 2026-12-17
+updated: 2026-12-18
 draft: false
 featured: true
 detailPage: true
@@ -11,7 +11,7 @@ status: active
 order: 2
 repoUrl: https://github.com/dtkmn/rtb-ingress-benchmark
 websiteUrl: https://danieltse.org/rtb-ingress-benchmark/
-heroImage: /images/projects/rtb-ingress-benchmark-hero.svg
+heroImage: https://danieltse.org/rtb-ingress-benchmark/assets/brand/rtb-ingress-social-preview.png?v=2
 relatedPosts:
   - what-microservice-benchmarks-actually-measure-in-2026
   - java-strikes-back-benchmarking-quarkus-native-vs-go-for-high-throughput-adtech
@@ -20,80 +20,62 @@ tags:
   - AdTech
   - Benchmarking
   - Kafka
-  - Kubernetes
+  - AWS
+  - k6
 stack:
-  - Quarkus Native
+  - AWS EC2
+  - k6
   - Kafka
-  - PostgreSQL
-  - Prometheus
-  - Grafana
-  - Helm
+  - Docker
 audience:
   - JVM engineers evaluating native images under real load
   - Platform teams comparing language and runtime tradeoffs
   - AdTech and high-throughput backend engineers
 proofPoints:
-  - Documents benchmark modes and fairness controls instead of relying on a single flattering throughput chart.
-  - Includes Quarkus JVM/native, Go, Rust, Python, Spring, and Node receiver variants in one harness.
-  - Ships observability, deployment assets, and repeatable load-test automation alongside the code.
+  - Each receiver waits for the Kafka leader to acknowledge the bid before replying.
+  - A separate EC2 instance generates traffic on the same schedule for each receiver.
+  - The dashboard compares p99 latency before, during and after the surge.
 evidenceStats:
-  - label: Receivers
-    value: "8"
-    detail: Two Quarkus receivers, two Spring receivers and one each for Go, Rust, Python and Node.js.
+  - label: Receivers tested
+    value: "7"
+    detail: Quarkus JVM, Quarkus Native, Spring WebFlux, Go, Rust, Node.js and Python.
     icon: layers
-  - label: Benchmark modes
-    value: "3"
-    detail: http-only isolates receiver handling; enqueue and confirm measure different Kafka delivery paths.
+  - label: Traffic surge
+    value: "50%"
+    detail: The target rises from 3,000 to 4,500 requests per second and returns to 3,000.
     icon: gauge
-  - label: Ops surfaces
+  - label: Runs per receiver
     value: "3"
-    detail: Observability, deployment assets, and load-test automation ship alongside the code.
-    icon: server
-  - label: Judgment rule
-    value: Fairness
-    detail: The project documents controls before claiming a winner.
-    icon: check-circle
+    detail: Each run follows the same 90-second schedule.
+    icon: flask
 evidenceAssets:
+  - type: docs
+    label: Benchmark methodology
+    title: How the traffic surge works
+    detail: See how k6 schedules requests and how the dashboard calculates latency.
+    href: https://danieltse.org/rtb-ingress-benchmark/methodology/
   - type: benchmark
-    label: Benchmark design
-    title: Modes and controls are part of the artifact
-    detail: The benchmark is framed around what is being measured, not just which runtime wins one chart.
-    href: https://github.com/dtkmn/rtb-ingress-benchmark
-    hrefLabel: Inspect harness
-  - type: repository
-    label: Runtime coverage
-    title: One repo, multiple receiver implementations
-    detail: Keeping the implementations together makes comparison less hand-wavy and easier to audit.
-    href: https://github.com/dtkmn/rtb-ingress-benchmark
-    hrefLabel: View variants
-  - type: deployment
-    label: Delivery surface
-    title: Observability and deployment assets are included
-    detail: Prometheus, Grafana, Helm, and Kafka-backed paths move the project closer to operational reality.
-    href: https://github.com/dtkmn/rtb-ingress-benchmark
-    hrefLabel: Review deployment
-  - type: automation
-    label: Repeatability
-    title: Load-test automation is treated as first-class
-    detail: The project is stronger because the test path is part of the system, not a one-off manual claim.
+    label: Earlier benchmarks
+    title: Fixed concurrency results
+    detail: Explore the earlier comparisons at fixed concurrency.
+    href: https://danieltse.org/rtb-ingress-benchmark/history/
 ---
 
-## What it is
+## What the timing includes
 
-The receivers handle the same real-time bidding (RTB) requests. Quarkus runs on the JVM or
-as a native image. The Spring implementations use WebFlux or MVC with virtual threads.
-Go, Rust, Python and Node.js each have one receiver.
+Each receiver accepts a bid request and sends a message to Kafka. In `confirm` mode,
+the receiver waits for the Kafka leader to acknowledge the message before it replies.
+That wait counts towards the response time.
 
-## Workload and controls
+I ran k6 on one EC2 instance and Kafka on a second instance with one receiver at a time.
+I tested Quarkus on the JVM and as a native image, Spring WebFlux, Go, Rust, Node.js and Python.
 
-In `http-only`, the receiver handles the request without Kafka. In `enqueue`, it queues
-the message. In `confirm`, it waits for Kafka to acknowledge it.
+## Did response times recover?
 
-The published `http-only` and `enqueue` comparisons use the same resource limits across all eight
-receivers. The `strict-1` comparison for `confirm` uses one HTTP lane, one producer lane and one
-Kafka partition. It leaves out Spring MVC with virtual threads, so that table has seven rows.
+All **6,142,227 measured requests** returned HTTP 200. A successful response can still
+arrive too late for an auction, so I checked p99, the time within which 99% of requests
+finished. The dashboard shows the median p99 across three runs per receiver.
 
-## Reading the results
-
-My original Quarkus native versus Go article captures an earlier experiment. When I read a result
-now, I check where the clock stopped and how much CPU the receiver had before I compare throughput.
+I compared the ten seconds before the surge with the first ten seconds after the
+target returned to 3,000 requests per second. Across the seven receivers, the largest
+difference between those two median p99 values was about **0.25 ms**.
